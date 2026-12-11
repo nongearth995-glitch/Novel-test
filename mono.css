@@ -1,0 +1,44 @@
+/* ขาวดำทั้งหน้า ยกเว้นนิยาย echo (The Rift) + มิติกระจกตอนกดเมาส์ค้างที่การ์ด echo
+   - จะเปลี่ยนเรื่องที่คงสีไว้: แก้คำว่า echo ในไฟล์นี้ และค่า ID ใน rift.js
+   - จะปิดทั้งหมด: ลบ <link mono.css> กับ <script rift.js> ออกจาก index.html */
+
+/* ---------- 1) พื้นหลังหน้าเว็บ ---------- */
+:root { --bg: #fafafa; --glow-1: #ececec; --glow-2: #f3f3f3; }
+:root[data-theme="dark"] { --bg: #151515; --glow-1: #262626; --glow-2: #1e1e1e; }
+body::before { filter: grayscale(1); }
+
+/* ---------- 2) ส่วนที่เป็นขาวดำ ---------- */
+.topbar, .tabs, .block h2, .empty, .hero { filter: grayscale(1); transition: filter .5s; }
+
+/* ใช้ :has() แยกกฎ ถ้าเบราว์เซอร์เก่าไม่รองรับ กฎอื่นด้านบนจะยังทำงานอยู่ */
+.card:not(:has([data-open="echo"])) { filter: grayscale(1); }
+.resume:not(:has([data-read="echo"])) { filter: grayscale(1); }
+
+/* ชี้การ์ด echo: แบนเนอร์ใหญ่กลับมามีสี (rift.js เป็นคนใส่คลาส echo-live) */
+.hero.echo-live { filter: none; }
+
+/* หน้าต่างรายละเอียดและหน้าอ่าน: ขาวดำ ยกเว้นตอนเปิด echo (rift.js ใส่ data-novel ให้) */
+#novelDialog:not([data-novel="echo"]) .sheet,
+#reader:not([data-novel="echo"]) { filter: grayscale(1); }
+
+/* การ์ด echo เป็นจุดเดียวที่มีสี ใส่แสงเรือง ๆ ให้เด่นขึ้นนิดหน่อย */
+.card:has([data-open="echo"]) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent), 0 14px 34px rgba(120, 80, 255, .24);
+}
+
+/* ---------- 3) มิติกระจก ----------
+   ตอนกดเมาส์ค้างบนการ์ด echo (rift.js ใส่คลาส rift-hold ที่ <html>) ทุกส่วนของหน้า "ยกเว้น echo"
+   จะบิดเบี้ยวด้วย SVG filter rift-warp (อยู่ใน index.html) ปล่อยเมาส์แล้วค่อย ๆ กลับเป็นปกติ
+   การ์ด echo และแบนเนอร์ตอนชี้ echo ไม่ถูกใส่ filter จึงคมชัดและมีสีเหมือนเดิม */
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+html.rift-hold { -webkit-user-select: none; user-select: none; }
+
+html.rift-hold .topbar,
+html.rift-hold .tabs,
+html.rift-hold .block h2,
+html.rift-hold .empty,
+html.rift-hold .hero:not(.echo-live) { filter: grayscale(1) url(#rift-warp); transition: none; }
+
+html.rift-hold .card:not(:has([data-open="echo"])),
+html.rift-hold .resume:not(:has([data-read="echo"])) { filter: grayscale(1) url(#rift-warp); transition: none; }

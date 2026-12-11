@@ -16,9 +16,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="mono.css">
 <script src="theme.js"></script>
 </head>
 <body>
+
+<!-- ตัวกรองบิดภาพสำหรับเอฟเฟกต์มิติกระจก (ควบคุมโดย rift.js) ขอบเขตกว้างเพื่อให้การ์ดเล็ก ๆ บิดได้โดยไม่ถูกตัดขอบ -->
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="rift-warp" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence id="riftNoise" type="fractalNoise" baseFrequency="0.011 0.024" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap id="riftMap" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <header class="topbar">
   <div class="wrap">
@@ -130,5 +139,6 @@
 <script src="echo.js"></script>
 <script src="app.js"></script>
 <script src="banner-video.js"></script>
+<script src="rift.js"></script>
 </body>
 </html>
