@@ -21,6 +21,9 @@
 </head>
 <body>
 
+<!-- พื้นหลังกระจกแตก (ภาพ images/cracked-glass.png, สไตล์อยู่ใน mono.css หัวข้อ 4) -->
+<div class="cracks" aria-hidden="true"></div>
+
 <!-- ตัวกรองบิดภาพสำหรับเอฟเฟกต์มิติกระจก (ควบคุมโดย rift.js) ขอบเขตกว้างเพื่อให้การ์ดเล็ก ๆ บิดได้โดยไม่ถูกตัดขอบ -->
 <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="rift-warp" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
@@ -140,6 +143,5 @@
 <script src="app.js"></script>
 <script src="banner-video.js"></script>
 <script src="rift.js"></script>
-<script src="cracks.js"></script>
 </body>
 </html>
