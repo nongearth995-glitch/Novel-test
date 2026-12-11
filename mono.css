@@ -1,4 +1,4 @@
-/* ขาวดำทั้งหน้า ยกเว้นนิยาย echo (The Rift) + มิติกระจกตอนกดเมาส์ค้างที่การ์ด echo
+/* ขาวดำทั้งหน้า ยกเว้นนิยาย echo (The Rift) + กรอบทอง + พื้นหลังกระจกแตก
    - จะเปลี่ยนเรื่องที่คงสีไว้: แก้คำว่า echo ในไฟล์นี้ และค่า ID ใน rift.js
    - จะปิดทั้งหมด: ลบ <link mono.css>, <script rift.js> และ <div class="cracks"> ออกจาก index.html */
 
@@ -27,26 +27,10 @@ body::before { filter: grayscale(1); }
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 80%, transparent), 0 14px 34px color-mix(in srgb, var(--gold) 34%, transparent);
 }
 
-/* ---------- 3) มิติกระจก ----------
-   ตอนกดเมาส์ค้างบนการ์ด echo (rift.js ใส่คลาส rift-hold ที่ <html>) ทุกส่วนของหน้า "ยกเว้น echo"
-   จะบิดเบี้ยวด้วย SVG filter rift-warp (อยู่ใน index.html) ปล่อยเมาส์แล้วค่อย ๆ กลับเป็นปกติ
-   การ์ด echo และแบนเนอร์ตอนชี้ echo ไม่ถูกใส่ filter จึงคมชัดและมีสีเหมือนเดิม */
-.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-html.rift-hold { -webkit-user-select: none; user-select: none; }
-
-html.rift-hold .topbar,
-html.rift-hold .tabs,
-html.rift-hold .block h2,
-html.rift-hold .empty,
-html.rift-hold .hero:not(.echo-live) { filter: grayscale(1) url(#rift-warp); transition: none; }
-
-html.rift-hold .card:not(:has([data-open="echo"])),
-html.rift-hold .resume:not(:has([data-read="echo"])) { filter: grayscale(1) url(#rift-warp); transition: none; }
-
-/* ---------- 4) พื้นหลังกระจกแตก ----------
+/* ---------- 3) พื้นหลังกระจกแตก ----------
    ใช้ภาพ images/cracked-glass.png (พื้นโปร่งใส) เป็น "มาสก์" แล้วเติมสีด้วย background-color
    จึงเปลี่ยนสีรอยร้าวได้ด้วย CSS: ดำอ่อนในโหมดสว่าง ขาวในโหมดมืด และเป็นสีทองตอนกดค้างที่การ์ด echo
+   (rift.js ใส่คลาส rift-hold ที่ <html> ตอนกดค้าง)
    <div class="cracks"> อยู่ใน index.html วางไว้หลังเนื้อหาทั้งหมดที่มุมขวาล่าง */
 .cracks {
   position: fixed; right: 0; bottom: 0; z-index: -1; pointer-events: none;
