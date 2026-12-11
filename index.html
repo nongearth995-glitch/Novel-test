@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LATTHI OUANMEOW | OCLore</title>
+<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="apple-touch-icon" href="images/logo.png">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https://latthi.goatcounter.com; connect-src https://latthi.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Noto+Serif+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="#" class="logo" id="logo">
+      <span class="logo-mark"><i class="fa-solid fa-book-open"></i></span>
+      <span class="logo-text"><span>LATTHI</span><span>OUANMEOW</span></span>
+    </a>
+
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" id="searchInput" placeholder="ค้นหาชื่อนิยาย" aria-label="ค้นหานิยาย">
+    </div>
+
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="สลับโหมดมืด" aria-pressed="false">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="searchView" hidden>
+    <div class="block">
+      <h2>ผลการค้นหา <small id="searchCount"></small></h2>
+      <div class="grid" id="searchGrid"></div>
+    </div>
+  </section>
+
+  <div id="homeView">
+    <section class="hero" id="hero">
+      <div class="slides">
+        <div class="slide s1" data-slide="slide1"><span class="credit"></span></div>
+        <div class="slide s2" data-slide="slide2"><span class="credit"></span></div>
+        <div class="slide s3" data-slide="slide3"><span class="credit"></span></div>
+        <div class="slide s4" data-slide="slide4"><span class="credit"></span></div>
+        <div class="slide s1" data-slide="slide1" aria-hidden="true"><span class="credit"></span></div>
+      </div>
+      <div class="hero-preview" id="heroPreview"></div>
+      <div class="hero-body">
+        <h1 id="heroTitle"></h1>
+        <p id="heroDesc" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-view="latest" aria-selected="true">อัพโหลดล่าสุด</button>
+      <button class="tab" role="tab" data-view="fav" aria-selected="false">รายการโปรด</button>
+    </nav>
+    <div class="grid" id="shelf"></div>
+
+    <section class="block" id="resumeBlock" hidden>
+      <h2>อ่านต่อจากที่ค้างไว้</h2>
+      <div class="resume-list" id="resumeList"></div>
+    </section>
+  </div>
+</main>
+
+<!-- รายละเอียดนิยาย -->
+<dialog id="novelDialog">
+  <div class="sheet">
+    <button class="x" data-close aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+    <div class="sheet-head" id="sheetHead">
+      <img id="sheetCover" alt="">
+      <div>
+        <h2 id="sheetTitle"></h2>
+        <p id="sheetMeta"></p>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <h3>เรื่องย่อ</h3>
+      <p id="sheetDesc"></p>
+      <div class="sheet-actions">
+        <button class="btn btn-line" id="sheetFav"></button>
+        <button class="btn btn-main" id="sheetRead"></button>
+      </div>
+      <h3>สารบัญ</h3>
+      <div class="chapters" id="sheetChapters"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- หน้าอ่าน -->
+<dialog id="reader" data-theme="dark">
+  <div class="r-bar r-top">
+    <button id="readerBack"><i class="fa-solid fa-arrow-left"></i> กลับ</button>
+    <div class="r-title"><small id="rNovel"></small><strong id="rChapter"></strong></div>
+    <button id="readerSettings" aria-label="ตั้งค่าการอ่าน"><i class="fa-solid fa-font"></i></button>
+  </div>
+  <div class="r-tools" id="readerTools" hidden>
+    <div>ขนาดตัวอักษร
+      <button id="fontDown" aria-label="ลดขนาด">A-</button>
+      <span id="fontSize"></span>
+      <button id="fontUp" aria-label="เพิ่มขนาด">A+</button>
+    </div>
+    <div>สีพื้นหลัง
+      <button class="swatch sw-dark" data-theme="dark" aria-label="สีเข้ม"></button>
+      <button class="swatch sw-sepia" data-theme="sepia" aria-label="สีเซเปีย"></button>
+      <button class="swatch sw-light" data-theme="light" aria-label="สีสว่าง"></button>
+    </div>
+  </div>
+  <div class="r-scroll" id="rScroll"><article class="r-text" id="rText"></article></div>
+  <div class="r-bar r-bottom">
+    <button id="prevBtn"><i class="fa-solid fa-chevron-left"></i> ตอนก่อนหน้า</button>
+    <select id="chapterSelect" aria-label="เลือกตอน"></select>
+    <button class="next" id="nextBtn">ตอนต่อไป <i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<script src="count.js"></script>
+</body>
+</html>
