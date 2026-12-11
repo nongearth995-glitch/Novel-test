@@ -5,7 +5,6 @@
 //   ก้อนที่ 4 = ตอนที่ 5 ถึงตอนสุดท้าย (ป็อปอัปเลือกตอน)
 // ปุ่มเปิดตรงใช้ data-read/data-index ของ app.js ส่วนปุ่มกลุ่มใช้ data-crystal="group" data-first="เลขตอนแรก" [data-last="เลขตอนสุดท้าย"]
 // ถ้าไม่ใส่ data-last จะนับถึงตอนสุดท้ายของเรื่อง (เพิ่มตอนใหม่ใน echo.js แล้วจะมาอยู่ในนี้เอง)
-// เมื่ออ่านอยู่ ปุ่มตอนก่อนหน้า/ตอนต่อไปในหน้าอ่านจะเลื่อนข้ามทุกตอนต่อเนื่องกันตามปกติ
 // ทำงานเฉพาะเมื่อ <html> มีคลาส crystal-mode
 (() => {
   'use strict';
@@ -18,7 +17,7 @@
   const picker = document.getElementById('crystalPicker');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ปรับเฟรมให้ตรงสัดส่วนของวิดีโอจริง ปุ่ม (เป็น %) จะได้อยู่ที่เดิมทุกขนาดหน้าจอ
+  // ปรับเฟรมให้ตรงสัดส่วนของวิดีโอจริง คริสตัล (เป็น %) จะอยู่ที่เดิมทุกขนาดหน้าจอ
   if (video && frame) {
     const fit = () => {
       if (video.videoWidth && video.videoHeight) {
@@ -35,6 +34,17 @@
       }, true);
     }
   }
+
+  // ถ้าอัพภาพคริสตัลจริงไว้ที่ images/crystal-1.png ... crystal-4.png ใช้ภาพนั้นแทนคริสตัลที่วาดด้วย CSS
+  document.querySelectorAll('.crystal-frame > .crystal').forEach((el, i) => {
+    const url = `images/crystal-${i + 1}.png`;
+    const img = new Image();
+    img.onload = () => {
+      el.style.setProperty('--gem-img', `url("${url}")`);
+      el.classList.add('has-img');
+    };
+    img.src = url;
+  });
 
   // ป็อปอัปเลือกตอนของคริสตัลแบบกลุ่ม (ก้อนที่ 2 และ 4)
   const novel = typeof EchoNovel !== 'undefined' ? EchoNovel : null;
@@ -61,7 +71,8 @@
       list.append(button);
     });
 
-    const range = first === last ? `ตอนที่ ${first}` : `ตอนที่ ${first} – ${last === total && !group.dataset.last ? 'ตอนสุดท้าย' : last}`;
+    const end = last === total && !group.dataset.last ? 'ตอนสุดท้าย' : last;
+    const range = first === last ? `ตอนที่ ${first}` : `ตอนที่ ${first} – ${end}`;
     if (title) title.textContent = `${novel.title} · ${range}`;
     if (!picker.open) picker.showModal();
   };
