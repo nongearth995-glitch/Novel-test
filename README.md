@@ -1,2 +1,2 @@
-# Novel-test
-OUANMOEW | OCLore เว็บอ่านนิยาย (test copy)
+# Novel
+LATTHI OUANMEOW | OCLore เว็บอ่านนิยาย
