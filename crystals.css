@@ -8,7 +8,8 @@
      (ไม่ใช้ style="" ใน HTML เพราะ CSP ของหน้าบล็อก inline style)
    - อยากใช้ภาพคริสตัลจริง: อัพ images/crystal-1.png ถึง crystal-4.png (พื้นโปร่งใส) ระบบจะใช้แทนคริสตัลที่วาดด้วย CSS เอง
    - จังหวะกระพริบของคริสตัลก้อนที่ 3 ตั้งเวลาที่ต้นไฟล์ crystals.js (FLASH_START / FLASH_LENGTH)
-   - ชื่อเรื่อง/ข้อความนำ (.crystal-title) และเศษแก้วลอย (.dust) ถูกสร้างจาก crystals.js และจัดสไตล์ที่นี่ */
+   - ชื่อเรื่อง/ข้อความนำ (.crystal-title) และเศษแก้วลอย (.dust) ถูกสร้างจาก crystals.js และจัดสไตล์ที่นี่
+   - ลำดับชั้น (z-index ในเฟรม): วิดีโอ < เงามุมภาพ (::after ของเฟรม) < ชื่อเรื่อง/เศษแก้ว < คริสตัล */
 
 html.crystal-mode,
 html.crystal-mode body { background: #000; height: 100%; overflow: hidden; }
@@ -49,12 +50,23 @@ html.crystal-mode .cracks-video.cracks-video {
   opacity: 1 !important; display: block !important;
 }
 
+/* เงามุมภาพบาง ๆ ทับวิดีโอ (ใต้ชื่อเรื่อง เศษแก้ว และคริสตัล) ให้ตัวหนังสือที่ขอบอ่านง่ายขึ้น
+   ตรงกลางภาพไม่ถูกบัง ปรับความเข้มที่ตัวเลข .5 (0 = ไม่มีเงา) */
+html.crystal-mode .crystal-frame::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, transparent 58%, rgba(0, 0, 0, .5) 100%);
+}
+
 /* ---------- ชื่อเรื่อง + ข้อความนำ (มุมซ้ายบน หลบเข็มนาฬิกากลางภาพ) ----------
    ชื่อเรื่อง: ตัวพิมพ์เล็ก-ใหญ่ตามปกติ น้ำหนักกลาง เว้นตัวอักษรเล็กน้อย เหมือนปกหนังสือ (ไม่ตัวใหญ่หมด ไม่เว้นห่างจัด)
    ข้อความนำ: ตัวบางแบบมีหัว มีเส้นบางนำหน้า เงาเรืองแสงเบามาก
-   ขนาดมีขั้นต่ำ (max) เพื่อให้อ่านออกบนมือถือแนวตั้งที่เฟรมเล็ก */
+   ขนาดมีขั้นต่ำ (max) เพื่อให้อ่านออกบนมือถือแนวตั้งที่เฟรมเล็ก
+   ตำแหน่ง: ปกติ 12% / 8% ของเฟรม แต่ถ้าวิดีโอถูกครอบ (จอสัดส่วนไม่ใช่ 16:9) จะเลื่อนเข้ามาให้ห่างขอบจอจริงอย่างน้อย 5vw / 5vh
+   (100cqw = ความกว้างเฟรม, 100cqw / var(--vr) = ความสูงเฟรม ส่วนที่เกินจอคือส่วนที่ถูกครอบ ครอบข้างละครึ่ง) */
 html.crystal-mode .crystal-title {
-  position: absolute; left: 12%; top: 8%; z-index: 0; pointer-events: none;
+  position: absolute; z-index: 1; pointer-events: none;
+  left: 12%; left: max(12%, calc((100cqw - 100vw) / 2 + 5vw));
+  top: 8%; top: max(8%, calc((100cqw / var(--vr) - 100vh) / 2 + 5vh));
   display: flex; flex-direction: column; align-items: flex-start; gap: 1.1cqw;
   animation: ct-in 2.4s cubic-bezier(.2, .6, .2, 1) both;
 }
@@ -74,17 +86,30 @@ html.crystal-mode .ct-sub {
   color: rgba(208, 226, 234, .72);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
-/* เส้นบางไล่จางหน้าข้อความ เหมือนขีดคั่นที่เขียนด้วยมือ */
-html.crystal-mode .ct-sub::before {
+/* เส้นบางไล่จางหน้าข้อความ เหมือนขีดคั่นที่เขียนด้วยมือ (::after ใช้เฉพาะแนวตั้ง เพื่อให้สมมาตรเมื่อจัดกึ่งกลาง) */
+html.crystal-mode .ct-sub::before,
+html.crystal-mode .ct-sub::after {
   content: ''; flex: none; width: 3.2cqw; min-width: 18px; height: 1px;
   background: linear-gradient(90deg, rgba(190, 225, 238, 0), rgba(190, 225, 238, .75));
 }
+html.crystal-mode .ct-sub::after { display: none; transform: scaleX(-1); }
 @keyframes ct-in { from { opacity: 0; translate: 0 -1cqw; filter: blur(3px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+
+/* มือถือแนวตั้ง: เฟรมวิดีโอเป็นแถบเล็กกลางจอ จึงย้ายชื่อเรื่องขึ้นไปอยู่เหนือแถบ จัดกึ่งกลาง ใช้พื้นที่สีดำด้านบนและขยายตัวหนังสือให้ใหญ่ขึ้น */
+@media (max-aspect-ratio: 1/1) {
+  html.crystal-mode .crystal-title {
+    left: 0; right: 0; top: auto; bottom: calc(100% + 6cqw);
+    align-items: center; text-align: center; gap: 2cqw;
+  }
+  html.crystal-mode .ct-name { font-size: max(9cqw, 28px); }
+  html.crystal-mode .ct-sub { font-size: max(3.4cqw, 13px); gap: 2cqw; }
+  html.crystal-mode .ct-sub::after { display: block; }
+}
 
 /* ---------- เศษแก้ว/ฝุ่นลอย (crystals.js สร้างให้ สุ่มตำแหน่ง/ขนาด/ความเร็ว) ---------- */
 html.crystal-mode .dust {
   position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1;
-  z-index: 0; pointer-events: none; border-radius: 50%;
+  z-index: 1; pointer-events: none; border-radius: 50%;
   background: radial-gradient(circle, rgba(225, 245, 255, .95), rgba(150, 215, 235, 0) 70%);
   opacity: 0;
   animation: dust-drift var(--d) linear infinite;
@@ -105,7 +130,7 @@ html.crystal-mode .dust.shard {
 html.crystal-mode.dialog-open .dust { animation-play-state: paused; }
 
 /* ---------- ตำแหน่งคริสตัล (เป็น % ของเฟรมวิดีโอ) ----------
-   ขยายจากเดิม 15% x 26.7% เป็น 18% x 32% (ยังเป็นสี่เหลี่ยมจัตุรัสบนวิดีโอ 16:9) โดยคงจุดกึ่งกลางเดิมไว้
+   ขนาด 18% x 32% (สี่เหลี่ยมจัตุรัสบนวิดีโอ 16:9)
    จุดกึ่งกลาง: ก้อน 1 = (21.5, 46.35)  ก้อน 2 = (38.5, 68.35)  ก้อน 3 = (59.5, 68.35)  ก้อน 4 = (76.5, 46.35)
    อยากใหญ่/เล็กกว่านี้: เปลี่ยน width และ height (height = width x 1.7778) แล้วขยับ left/top ให้จุดกึ่งกลางเท่าเดิม */
 html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: 12.5%; top: 30.35%; width: 18%; height: 32%; --shape: polygon(50% 0, 100% 36%, 84% 100%, 16% 92%, 0 32%); --delay: 0s; }
@@ -117,7 +142,7 @@ html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 67.5%; top: 3
 /* ลอยขึ้นลงที่ตัวปุ่มเอง (ไม่ใช่ลูกของ filter) เบราว์เซอร์จึงไม่ต้องคำนวณแสงเรืองใหม่ทุกเฟรม
    เลื่อนในแนวตั้งอย่างเดียว ไม่หมุน เพราะการหมุนทำให้ขอบคริสตัลนุ่มลง */
 html.crystal-mode .crystal {
-  display: block; position: absolute; z-index: 1;
+  display: block; position: absolute; z-index: 2;
   padding: 0; border: 0; background: transparent;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 0 1px rgba(220, 250, 255, .95)) drop-shadow(0 0 14px rgba(120, 210, 235, .38));
@@ -165,6 +190,14 @@ html.crystal-mode .crystal::after {
 }
 html.crystal-mode .crystal:hover::after,
 html.crystal-mode .crystal:focus-visible::after { opacity: 1; }
+
+/* จอสัมผัส (ไม่มี hover): แสดงป้ายชื่อตอนตลอดเวลา ให้รู้ว่าคริสตัลก้อนไหนคือตอนไหน */
+@media (hover: none) {
+  html.crystal-mode .crystal::after {
+    opacity: .88; margin-top: 4px; padding: 3px 10px;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+}
 
 @keyframes crystal-float {
   0%, 100% { translate: 0 0; }
