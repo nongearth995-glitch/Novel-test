@@ -95,14 +95,17 @@ html.crystal-mode .ct-sub::after {
 html.crystal-mode .ct-sub::after { display: none; transform: scaleX(-1); }
 @keyframes ct-in { from { opacity: 0; translate: 0 -1cqw; filter: blur(3px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
 
-/* มือถือแนวตั้ง: เฟรมวิดีโอเป็นแถบเล็กกลางจอ จึงย้ายชื่อเรื่องขึ้นไปอยู่เหนือแถบ จัดกึ่งกลาง ใช้พื้นที่สีดำด้านบนและขยายตัวหนังสือให้ใหญ่ขึ้น */
+/* มือถือแนวตั้ง: เฟรมวิดีโอเป็นแถบเล็กกลางจอ จึงย้ายชื่อเรื่องขึ้นไปอยู่เหนือแถบ จัดกึ่งกลาง ใช้พื้นที่สีดำด้านบน
+   ขนาดตัวหนังสือปรับให้พอดีกับแถบ (ชื่อเรื่อง ~24px ข้อความนำ ~11px บนจอกว้าง 390px) ถ้ายังใหญ่/เล็กไป แก้ตัวเลข cqw และ px ตรงนี้ */
 @media (max-aspect-ratio: 1/1) {
   html.crystal-mode .crystal-title {
-    left: 0; right: 0; top: auto; bottom: calc(100% + 6cqw);
-    align-items: center; text-align: center; gap: 2cqw;
+    left: 0; right: 0; top: auto; bottom: calc(100% + 5cqw);
+    align-items: center; text-align: center; gap: 1.6cqw;
   }
-  html.crystal-mode .ct-name { font-size: max(9cqw, 28px); }
-  html.crystal-mode .ct-sub { font-size: max(3.4cqw, 13px); gap: 2cqw; }
+  html.crystal-mode .ct-name { font-size: max(6.2cqw, 22px); letter-spacing: .04em; }
+  html.crystal-mode .ct-sub { font-size: max(2.8cqw, 11px); gap: 1.6cqw; letter-spacing: .03em; }
+  html.crystal-mode .ct-sub::before,
+  html.crystal-mode .ct-sub::after { width: 2.4cqw; min-width: 12px; }
   html.crystal-mode .ct-sub::after { display: block; }
 }
 
@@ -179,10 +182,12 @@ html.crystal-mode .crystal:hover::before,
 html.crystal-mode .crystal:focus-visible::before { transform: scale(1.06); }
 html.crystal-mode .crystal:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 4px; border-radius: 12px; }
 
-/* ป้ายชื่อตอน: จัดกึ่งกลางด้วย margin auto (ไม่ใช้ transform จะได้ตัวหนังสือคม) */
+/* ป้ายชื่อตอน: จัดกึ่งกลางใต้คริสตัลด้วย margin auto (ไม่ใช้ transform จะได้ตัวหนังสือคม)
+   กรอบป้ายกว้างเป็น 3 เท่าของคริสตัล (left/right -100%) เพื่อให้ป้ายที่ยาวกว่าตัวคริสตัล เช่น "ตอนที่ 5 – ตอนสุดท้าย"
+   ยังอยู่กึ่งกลางใต้คริสตัล (ถ้ากรอบแคบเท่าคริสตัล ป้ายที่ยาวกว่าจะชิดซ้ายแล้วล้นออกทางขวา) */
 html.crystal-mode .crystal::after {
   content: attr(data-label);
-  position: absolute; left: 0; right: 0; top: 100%; margin: 8px auto 0; width: max-content;
+  position: absolute; left: -100%; right: -100%; top: 100%; margin: 8px auto 0; width: max-content;
   padding: 4px 14px; border-radius: 99px; white-space: nowrap;
   background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .25); color: #fff;
   font: 400 clamp(12px, 1.4vw, 16px)/1.4 'Taviraj', 'Anuphan', serif; letter-spacing: .03em;
@@ -191,11 +196,12 @@ html.crystal-mode .crystal::after {
 html.crystal-mode .crystal:hover::after,
 html.crystal-mode .crystal:focus-visible::after { opacity: 1; }
 
-/* จอสัมผัส (ไม่มี hover): แสดงป้ายชื่อตอนตลอดเวลา ให้รู้ว่าคริสตัลก้อนไหนคือตอนไหน */
+/* จอสัมผัส (ไม่มี hover): แสดงป้ายชื่อตอนตลอดเวลา ให้รู้ว่าคริสตัลก้อนไหนคือตอนไหน
+   ขนาดเล็กลง ~10.5px บนจอกว้าง 390px เพื่อไม่ให้ป้ายข้างเคียงชนกันและไม่ล้นขอบจอ */
 @media (hover: none) {
   html.crystal-mode .crystal::after {
-    opacity: .88; margin-top: 4px; padding: 3px 10px;
-    font-size: clamp(11px, 3vw, 14px);
+    opacity: .85; margin-top: 3px; padding: 2px 8px; letter-spacing: .01em;
+    font-size: clamp(10px, 2.7vw, 12px);
   }
 }
 
