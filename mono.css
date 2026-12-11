@@ -1,4 +1,4 @@
-/* ขาวดำทั้งหน้า ยกเว้นนิยาย echo (The Rift) + เอฟเฟกต์มิติกระจกตอนกดการ์ด echo
+/* ขาวดำทั้งหน้า ยกเว้นนิยาย echo (The Rift) + มิติกระจกตอนกดเมาส์ค้างที่การ์ด echo
    - จะเปลี่ยนเรื่องที่คงสีไว้: แก้คำว่า echo ในไฟล์นี้ และค่า ID ใน rift.js
    - จะปิดทั้งหมด: ลบ <link mono.css> กับ <script rift.js> ออกจาก index.html */
 
@@ -26,44 +26,19 @@ body::before { filter: grayscale(1); }
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent), 0 14px 34px rgba(120, 80, 255, .24);
 }
 
-/* ---------- 3) มิติกระจก ---------- */
+/* ---------- 3) มิติกระจก ----------
+   ตอนกดเมาส์ค้างบนการ์ด echo (rift.js ใส่คลาส rift-hold ที่ <html>) ทุกส่วนของหน้า "ยกเว้น echo"
+   จะบิดเบี้ยวด้วย SVG filter rift-warp (อยู่ใน index.html) ปล่อยเมาส์แล้วค่อย ๆ กลับเป็นปกติ
+   การ์ด echo และแบนเนอร์ตอนชี้ echo ไม่ถูกใส่ filter จึงคมชัดและมีสีเหมือนเดิม */
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* หน้าเว็บพลิกกลับด้านเหมือนส่องกระจก แล้วค่อยพลิกกลับ พร้อมบิดด้วย SVG filter (rift-warp ใน index.html) */
-@keyframes rift-mirror {
-  0%   { transform: scaleX(1) skewX(0deg) scaleY(1); }
-  32%  { transform: scaleX(-1) skewX(6deg) scaleY(1); }
-  55%  { transform: scaleX(-1.05) skewX(-5deg) scaleY(1.02); }
-  100% { transform: scaleX(1) skewX(0deg) scaleY(1); }
-}
-html.rift-warp body { overflow-x: hidden; pointer-events: none; }
-html.rift-warp .topbar {
-  filter: grayscale(1) url(#rift-warp);
-  transition: none;
-  animation: rift-mirror 1.5s cubic-bezier(.65, 0, .35, 1) both;
-}
-html.rift-warp main {
-  filter: url(#rift-warp);
-  animation: rift-mirror 1.5s cubic-bezier(.65, 0, .35, 1) both;
-}
+html.rift-hold { -webkit-user-select: none; user-select: none; }
 
-/* แสงวาบและวงคลื่นกระจายจากจุดที่กด */
-.rift-fx { position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; }
-.rift-fx::before {
-  content: ''; position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), rgba(255, 255, 255, .95), rgba(170, 130, 255, .55) 8%, transparent 38%);
-  animation: rift-flash 1.5s ease-out forwards;
-}
-.rift-ring {
-  position: absolute; left: var(--rx, 50%); top: var(--ry, 50%);
-  width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
-  border: 2px solid rgba(200, 175, 255, .95);
-  box-shadow: 0 0 22px rgba(160, 120, 255, .8), inset 0 0 22px rgba(160, 120, 255, .6);
-  opacity: 0; animation: rift-ring 1.2s cubic-bezier(.2, .7, .2, 1) forwards;
-}
-.rift-ring:nth-child(2) { animation-delay: .14s; }
-.rift-ring:nth-child(3) { animation-delay: .28s; }
-@keyframes rift-ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(50); opacity: 0; } }
-@keyframes rift-flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+html.rift-hold .topbar,
+html.rift-hold .tabs,
+html.rift-hold .block h2,
+html.rift-hold .empty,
+html.rift-hold .hero:not(.echo-live) { filter: grayscale(1) url(#rift-warp); transition: none; }
 
-@media (prefers-reduced-motion: reduce) { .rift-fx { display: none; } }
+html.rift-hold .card:not(:has([data-open="echo"])),
+html.rift-hold .resume:not(:has([data-read="echo"])) { filter: grayscale(1) url(#rift-warp); transition: none; }
