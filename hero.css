@@ -30,3 +30,7 @@
 }
 @media (max-width: 640px) { .hero { min-height: 340px; padding: 26px; border-radius: 30px; } }
 @media (prefers-reduced-motion: reduce) { .slides { animation: none; } }
+
+/* วิดีโอแบนเนอร์ (เช่น images/echo-banner.mp4) วางทับรูป อยู่ใต้เลเยอร์ไล่สีของข้อความ */
+.hero-preview, .sheet-head { isolation: isolate; }
+.banner-video { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
