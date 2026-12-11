@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="crystal-mode">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,13 +18,29 @@
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="mono.css">
 <link rel="stylesheet" href="cracks-video.css">
+<link rel="stylesheet" href="crystals.css">
 <script src="theme.js"></script>
 </head>
 <body>
 
-<!-- พื้นหลังกระจกแตก: วิดีโอ images/cracked-glass.mp4 (สไตล์ใน cracks-video.css) สำรองด้วยภาพนิ่ง .cracks (mono.css หัวข้อ 3) -->
+<!-- โหมด crystal (คลาส crystal-mode ที่ <html>): ซ่อน UI ทั้งหมด เหลือวิดีโอพื้นหลังกับปุ่มคริสตัล (สไตล์ใน crystals.css)
+     ลบคลาส crystal-mode ออกจาก <html> เว็บเดิมจะกลับมา
+     ตำแหน่งปุ่ม: --x/--y = มุมซ้ายบน, --w/--h = ขนาด (เป็น % ของเฟรมวิดีโอ) -->
 <div class="cracks" aria-hidden="true"></div>
-<video class="cracks-video" src="images/cracked-glass.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<div class="crystal-stage">
+  <div class="crystal-frame">
+    <video class="cracks-video" src="images/cracked-glass.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <button type="button" class="crystal" style="--x:4%;--y:5%;--w:21%;--h:78%" data-read="echo" data-index="0" data-label="ตอนที่ 1" aria-label="อ่าน The Rift ตอนที่ 1"></button>
+    <button type="button" class="crystal" style="--x:27%;--y:9%;--w:20%;--h:70%" data-read="echo" data-index="1" data-label="ตอนที่ 2" aria-label="อ่าน The Rift ตอนที่ 2"></button>
+    <button type="button" class="crystal" style="--x:51.5%;--y:4%;--w:17.5%;--h:77%" data-read="echo" data-index="2" data-label="ตอนที่ 3" aria-label="อ่าน The Rift ตอนที่ 3"></button>
+    <button type="button" class="crystal" style="--x:71%;--y:2%;--w:22%;--h:82%" data-crystal="group" data-label="ตอนที่ 4 – ตอนสุดท้าย" aria-label="เลือกอ่าน The Rift ตอนที่ 4 ถึงตอนสุดท้าย"></button>
+  </div>
+</div>
+
+<dialog id="crystalPicker" aria-label="เลือกตอน">
+  <h2>The Rift · ตอนที่ 4 – ตอนสุดท้าย</h2>
+  <div class="picker-list"></div>
+</dialog>
 
 <header class="topbar">
   <div class="wrap">
@@ -138,5 +154,6 @@
 <script src="banner-video.js"></script>
 <script src="rift.js"></script>
 <script src="cracks-video.js"></script>
+<script src="crystals.js"></script>
 </body>
 </html>
