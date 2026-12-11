@@ -25,20 +25,22 @@
 
 <!-- โหมด crystal (คลาส crystal-mode ที่ <html>): ซ่อน UI ทั้งหมด เหลือวิดีโอพื้นหลังกับปุ่มคริสตัล (สไตล์ใน crystals.css)
      ลบคลาส crystal-mode ออกจาก <html> เว็บเดิมจะกลับมา
-     ตำแหน่งปุ่ม: --x/--y = มุมซ้ายบน, --w/--h = ขนาด (เป็น % ของเฟรมวิดีโอ) -->
+     ตำแหน่งปุ่ม: --x/--y = มุมซ้ายบน, --w/--h = ขนาด (เป็น % ของเฟรมวิดีโอ)
+     ก้อนที่ 1 และ 3 เปิดอ่านตรง (data-read + data-index นับจาก 0)
+     ก้อนที่ 2 และ 4 เป็นกลุ่ม (data-crystal="group") data-first/data-last = เลขตอน (นับจาก 1) ไม่ใส่ data-last = ถึงตอนสุดท้าย -->
 <div class="cracks" aria-hidden="true"></div>
 <div class="crystal-stage">
   <div class="crystal-frame">
     <video class="cracks-video" src="images/cracked-glass.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <button type="button" class="crystal" style="--x:4%;--y:5%;--w:21%;--h:78%" data-read="echo" data-index="0" data-label="ตอนที่ 1" aria-label="อ่าน The Rift ตอนที่ 1"></button>
-    <button type="button" class="crystal" style="--x:27%;--y:9%;--w:20%;--h:70%" data-read="echo" data-index="1" data-label="ตอนที่ 2" aria-label="อ่าน The Rift ตอนที่ 2"></button>
-    <button type="button" class="crystal" style="--x:51.5%;--y:4%;--w:17.5%;--h:77%" data-read="echo" data-index="2" data-label="ตอนที่ 3" aria-label="อ่าน The Rift ตอนที่ 3"></button>
-    <button type="button" class="crystal" style="--x:71%;--y:2%;--w:22%;--h:82%" data-crystal="group" data-label="ตอนที่ 4 – ตอนสุดท้าย" aria-label="เลือกอ่าน The Rift ตอนที่ 4 ถึงตอนสุดท้าย"></button>
+    <button type="button" class="crystal" style="--x:27%;--y:9%;--w:20%;--h:70%" data-crystal="group" data-first="2" data-last="3" data-label="ตอนที่ 2 – 3" aria-label="เลือกอ่าน The Rift ตอนที่ 2 และตอนที่ 3"></button>
+    <button type="button" class="crystal" style="--x:51.5%;--y:4%;--w:17.5%;--h:77%" data-read="echo" data-index="3" data-label="ตอนที่ 4" aria-label="อ่าน The Rift ตอนที่ 4"></button>
+    <button type="button" class="crystal" style="--x:71%;--y:2%;--w:22%;--h:82%" data-crystal="group" data-first="5" data-label="ตอนที่ 5 – ตอนสุดท้าย" aria-label="เลือกอ่าน The Rift ตอนที่ 5 ถึงตอนสุดท้าย"></button>
   </div>
 </div>
 
 <dialog id="crystalPicker" aria-label="เลือกตอน">
-  <h2>The Rift · ตอนที่ 4 – ตอนสุดท้าย</h2>
+  <h2>เลือกตอน</h2>
   <div class="picker-list"></div>
 </dialog>
 
