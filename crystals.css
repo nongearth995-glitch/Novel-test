@@ -9,6 +9,7 @@
    - อยากใช้ภาพคริสตัลจริง: อัพ images/crystal-1.png ถึง crystal-4.png (พื้นโปร่งใส) ระบบจะใช้แทนคริสตัลที่วาดด้วย CSS เอง
    - จังหวะกระพริบของคริสตัลก้อนที่ 3 ตั้งเวลาที่ต้นไฟล์ crystals.js (FLASH_START / FLASH_LENGTH)
    - ชื่อเรื่อง/ข้อความนำ (.crystal-title) และเศษแก้วลอย (.dust) ถูกสร้างจาก crystals.js และจัดสไตล์ที่นี่
+   - ปุ่มตอนต่อไปในหน้าอ่านที่เป็นรูปคริสตัล (#nextBtn.crystal-next / .nc-gem) สร้างจาก crystals.js สไตล์อยู่ท้ายส่วน "ตัวคริสตัล"
    - ลำดับชั้น (z-index ในเฟรม): วิดีโอ < เงามุมภาพ (::after ของเฟรม) < ชื่อเรื่อง/เศษแก้ว < คริสตัล */
 
 html.crystal-mode,
@@ -156,8 +157,10 @@ html.crystal-mode .crystal {
 /* ตอนกำลังกระพริบ (crystals.js ใส่คลาสนี้) ให้เปลี่ยนทันที ไม่ไล่เฉด */
 html.crystal-mode .crystal.flashing { transition: none; }
 
-/* ตัวแก้วที่วาดด้วย CSS: โปร่งแสง มีเงาสะท้อนและเส้นเหลี่ยม */
-html.crystal-mode .crystal::before {
+/* ตัวแก้วที่วาดด้วย CSS: โปร่งแสง มีเงาสะท้อนและเส้นเหลี่ยม
+   (.nc-gem คือคริสตัลตัวเล็กบนปุ่มตอนต่อไปในหน้าอ่าน ใช้หน้าตาเดียวกัน) */
+html.crystal-mode .crystal::before,
+html.crystal-mode .nc-gem::before {
   content: ''; position: absolute; inset: 0;
   clip-path: var(--shape);
   background:
@@ -169,7 +172,8 @@ html.crystal-mode .crystal::before {
 }
 
 /* ถ้ามีภาพคริสตัลจริง (images/crystal-N.png) ใช้ภาพแทน */
-html.crystal-mode .crystal.has-img::before {
+html.crystal-mode .crystal.has-img::before,
+html.crystal-mode .nc-gem.has-img::before {
   clip-path: none;
   background: var(--gem-img) center / contain no-repeat;
 }
@@ -205,12 +209,37 @@ html.crystal-mode .crystal:focus-visible::after { opacity: 1; }
   }
 }
 
+/* ---------- ปุ่มตอนต่อไปในหน้าอ่านที่เป็นรูปคริสตัล ----------
+   crystals.js ใส่คลาส crystal-next ที่ปุ่ม #nextBtn และสร้าง <span class="nc-gem"> ข้างใน
+   ล้างพื้นหลังสีม่วงของปุ่มเดิมออก เหลือแค่ตัวคริสตัลเรืองแสง ลอยขึ้นลงเบา ๆ
+   พื้นแถบล่างของหน้าอ่านมี 3 ธีม (มืด / เซเปีย / สว่าง) ธีมสว่างใช้เงาเข้มรอบขอบเพื่อให้คริสตัลสีอ่อนยังเห็นชัด */
+html.crystal-mode #nextBtn.crystal-next {
+  position: relative; flex: none; width: 42px; height: 46px; padding: 0;
+  border: 0; border-radius: 0; background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 1px rgba(220, 250, 255, .95)) drop-shadow(0 0 10px rgba(120, 210, 235, .42));
+  transition: filter .3s;
+}
+html.crystal-mode #nextBtn.crystal-next:hover:not(:disabled),
+html.crystal-mode #nextBtn.crystal-next:focus-visible {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 18px rgba(150, 230, 255, .75));
+}
+html.crystal-mode #reader[data-theme="sepia"] #nextBtn.crystal-next,
+html.crystal-mode #reader[data-theme="light"] #nextBtn.crystal-next {
+  filter: drop-shadow(0 0 1px rgba(30, 60, 80, .75)) drop-shadow(0 2px 7px rgba(60, 100, 125, .4));
+}
+html.crystal-mode .nc-gem {
+  position: absolute; inset: 0; display: block;
+  animation: crystal-float 6s ease-in-out infinite;
+}
+
 @keyframes crystal-float {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -5%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.crystal-mode .crystal { animation: none; }
+  html.crystal-mode .nc-gem { animation: none; }
   html.crystal-mode .crystal-title { animation: none; }
 }
 

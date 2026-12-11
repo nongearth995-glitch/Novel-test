@@ -5,6 +5,8 @@
 //   ก้อนที่ 4 = ตอนที่ 5 ถึงตอนสุดท้าย (ป็อปอัปเลือกตอน)
 // ปุ่มเปิดตรงใช้ data-read/data-index ของ app.js ส่วนปุ่มกลุ่มใช้ data-crystal="group" data-first="เลขตอนแรก" [data-last="เลขตอนสุดท้าย"]
 // ถ้าไม่ใส่ data-last จะนับถึงตอนสุดท้ายของเรื่อง (เพิ่มตอนใหม่ใน echo.js แล้วจะมาอยู่ในนี้เอง)
+// ปุ่ม "ตอนต่อไป" ในหน้าอ่าน: ถ้าตอนถัดไปเป็นตอนแรกของคริสตัลก้อนไหน ปุ่มจะเป็นรูปคริสตัลก้อนนั้น
+//   (ตอนที่สองของก้อนเดียวกันยังเป็นคำว่า "ตอนต่อไป" เหมือนเดิม) ดูส่วน "ปุ่มตอนต่อไป" ด้านล่าง
 // ทำงานเฉพาะเมื่อ <html> มีคลาส crystal-mode
 (() => {
   'use strict';
@@ -138,6 +140,60 @@
       const tick = () => { apply(video.currentTime); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }
+  }
+
+  /* ===== ปุ่มตอนต่อไป (หน้าอ่าน) =====
+     ถ้าตอนถัดไปเป็น "ตอนแรกของคริสตัลก้อนใดก้อนหนึ่ง" ปุ่มจะเป็นรูปคริสตัลก้อนนั้นแทนคำว่า ตอนต่อไป
+       เช่น อ่านตอน 1 -> ปุ่มเป็นคริสตัลก้อน 2 (ตอน 2-3), อ่านตอน 3 -> คริสตัลก้อน 3 (ตอน 4), อ่านตอน 4 -> คริสตัลก้อน 4 (ตอน 5 ขึ้นไป)
+     ถ้าตอนถัดไปเป็นตอนที่สองของก้อนเดียวกัน (เช่น อ่านตอน 2 -> ตอน 3, อ่านตอน 5 -> ตอน 6) ปุ่มกลับเป็นคำว่า ตอนต่อไป เหมือนเดิม
+     ช่วงตอนของแต่ละก้อนอ่านจาก data-* ของคริสตัลใน index.html เอง จึงตามไปเองถ้าแก้ช่วงตอนหรือเพิ่มตอนใหม่
+     app.js สร้างรายการใน #chapterSelect ใหม่ทุกครั้งที่เปลี่ยนตอน จึงใช้เป็นตัวบอกว่าเปลี่ยนตอนแล้ว (ไม่ต้องแก้ app.js) */
+  const nextBtn = document.getElementById('nextBtn');
+  const chapterSelect = document.getElementById('chapterSelect');
+  const readerNovel = document.getElementById('rNovel');
+  if (nextBtn && chapterSelect && readerNovel && novel && crystals.length) {
+    const originalNext = nextBtn.innerHTML;     // เก็บหน้าตาเดิมของปุ่มไว้คืนค่า
+
+    const firstChapterOf = el => {
+      if (el.dataset.crystal === 'group') return Math.max(1, Number(el.dataset.first) || 1) - 1;
+      return Number(el.dataset.index);
+    };
+
+    const showTextNext = () => {
+      nextBtn.classList.remove('crystal-next');
+      nextBtn.innerHTML = originalNext;
+      nextBtn.removeAttribute('aria-label');
+      nextBtn.removeAttribute('title');
+    };
+
+    const showCrystalNext = (el, chapter) => {
+      const gem = document.createElement('span');
+      gem.className = 'nc-gem';
+      gem.setAttribute('aria-hidden', 'true');
+      const shape = getComputedStyle(el).getPropertyValue('--shape').trim();
+      if (shape) gem.style.setProperty('--shape', shape);
+      const gemImg = el.style.getPropertyValue('--gem-img');
+      if (el.classList.contains('has-img') && gemImg) {
+        gem.style.setProperty('--gem-img', gemImg);
+        gem.classList.add('has-img');
+      }
+      nextBtn.replaceChildren(gem);
+      nextBtn.classList.add('crystal-next');
+      nextBtn.setAttribute('aria-label', `ตอนต่อไป: ${chapter.title}`);
+      nextBtn.title = chapter.title;
+    };
+
+    const updateNext = () => {
+      const next = Number(chapterSelect.value) + 1;
+      const chapter = novel.chapters[next];
+      const target = readerNovel.textContent === novel.title && chapter
+        ? crystals.find(el => firstChapterOf(el) === next)
+        : null;
+      if (target) showCrystalNext(target, chapter);
+      else showTextNext();
+    };
+
+    new MutationObserver(updateNext).observe(chapterSelect, { childList: true });
   }
 
   // ป็อปอัปเลือกตอนของคริสตัลแบบกลุ่ม (ก้อนที่ 2 และ 4)
