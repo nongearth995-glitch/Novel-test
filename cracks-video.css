@@ -1,0 +1,24 @@
+/* วิดีโอกระจกแตกเป็นพื้นหลัง (images/cracked-glass.mp4) แทนภาพนิ่ง .cracks
+   วิดีโอประมาณว่าพื้นหลังเป็นสีดำ รอยร้าวสว่าง จึงใช้การผสมสี (blend) ให้สีดำหายไป
+   - โหมดมืด: screen          (ดำหาย เหลือแต่รอยร้าวสว่าง)
+   - โหมดสว่าง: invert + multiply (กลับสีก่อน พื้นกลายเป็นขาวแล้วหาย รอยร้าวเป็นสีเข้ม)
+   ถ้าวิดีโอมีพื้นขาว รอยร้าวเข้ม ให้สลับสองโหมด: ใส่ invert ในโหมดมืด และเอาออกในโหมดสว่าง (และใช้ multiply แทน screen) */
+.cracks-video {
+  position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%;
+  object-fit: cover; pointer-events: none;
+  opacity: 0; transition: opacity .8s, filter .35s;
+  mix-blend-mode: multiply; filter: invert(1);
+}
+:root[data-theme="dark"] .cracks-video { mix-blend-mode: screen; filter: none; }
+
+/* cracks-video.js ใส่คลาสนี้เมื่อวิดีโอเล่นได้จริง และซ่อนภาพนิ่งสำรอง */
+html.cracks-video-on .cracks-video { opacity: .85; }
+html.cracks-video-on .cracks { display: none; }
+
+/* ตอนกดค้างที่การ์ด echo: ย้อมรอยร้าวเป็นสีทอง (ชัดในโหมดมืด) */
+:root[data-theme="dark"] html.rift-hold .cracks-video,
+html.rift-hold:root[data-theme="dark"] .cracks-video { filter: sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cracks-video { display: none; }
+}
