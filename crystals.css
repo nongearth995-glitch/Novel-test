@@ -1,3 +1,7 @@
+/* ฟอนต์ของโหมด crystal: Cormorant Garamond (ภาษาอังกฤษ ลายเส้นแบบหนังสือเก่า) + Taviraj (ภาษาไทยมีหัว บางเบา)
+   โหลดจาก Google Fonts ผ่าน @import (CSP อนุญาต fonts.googleapis.com / fonts.gstatic.com อยู่แล้ว) */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Taviraj:wght@300;400;500&display=swap');
+
 /* โหมด crystal: ซ่อน UI ทั้งหมด (ไม่ลบโค้ด) เหลือวิดีโอพื้นหลังเต็มจอ + คริสตัล 4 ก้อนที่กดได้
    - ปิดโหมดนี้: เอาคลาส crystal-mode ออกจาก <html> ใน index.html เว็บเดิมทั้งหมดจะกลับมา
    - ตำแหน่ง/ขนาดคริสตัล: แก้ left/top/width/height (เป็น % ของเฟรมวิดีโอ) ในส่วน "ตำแหน่งคริสตัล" ด้านล่าง
@@ -46,23 +50,36 @@ html.crystal-mode .cracks-video.cracks-video {
 }
 
 /* ---------- ชื่อเรื่อง + ข้อความนำ (มุมซ้ายบน หลบเข็มนาฬิกากลางภาพ) ----------
-   ขนาดตัวหนังสือมีขั้นต่ำ (max) เพื่อให้อ่านออกบนมือถือแนวตั้งที่เฟรมเล็ก */
+   ชื่อเรื่อง: ตัวพิมพ์เล็ก-ใหญ่ตามปกติ น้ำหนักกลาง เว้นตัวอักษรเล็กน้อย เหมือนปกหนังสือ (ไม่ตัวใหญ่หมด ไม่เว้นห่างจัด)
+   ข้อความนำ: ตัวบางแบบมีหัว มีเส้นบางนำหน้า เงาเรืองแสงเบามาก
+   ขนาดมีขั้นต่ำ (max) เพื่อให้อ่านออกบนมือถือแนวตั้งที่เฟรมเล็ก */
 html.crystal-mode .crystal-title {
   position: absolute; left: 12%; top: 8%; z-index: 0; pointer-events: none;
-  display: flex; flex-direction: column; gap: .8cqw;
-  animation: ct-in 2.2s ease-out both;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1.1cqw;
+  animation: ct-in 2.4s cubic-bezier(.2, .6, .2, 1) both;
 }
 html.crystal-mode .ct-name {
-  font: 700 4.2vw/1 'Noto Serif Thai', serif; font-size: max(4.2cqw, 16px);
-  letter-spacing: .3em; text-transform: uppercase;
-  color: rgba(236, 246, 250, .92);
-  text-shadow: 0 0 18px rgba(130, 210, 235, .45), 0 0 2px rgba(255, 255, 255, .8);
+  font-family: 'Cormorant Garamond', 'Taviraj', 'Noto Serif Thai', serif;
+  font-weight: 500; font-size: 5.2vw; font-size: max(5.2cqw, 22px);
+  line-height: 1; letter-spacing: .05em; text-transform: none;
+  font-synthesis: none; font-kerning: normal;
+  color: rgba(240, 247, 249, .95);
+  text-shadow: 0 0 26px rgba(130, 210, 235, .26), 0 1px 1px rgba(0, 0, 0, .45);
 }
 html.crystal-mode .ct-sub {
-  font: 400 1.3vw/1.4 'Anuphan', sans-serif; font-size: max(1.3cqw, 11px);
-  letter-spacing: .18em; color: rgba(210, 230, 240, .62);
+  display: flex; align-items: center; gap: .9cqw;
+  font-family: 'Taviraj', 'Cormorant Garamond', 'Noto Serif Thai', serif;
+  font-weight: 300; font-size: 1.5vw; font-size: max(1.5cqw, 12px);
+  line-height: 1.5; letter-spacing: .04em; font-style: normal; font-synthesis: none;
+  color: rgba(208, 226, 234, .72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
-@keyframes ct-in { from { opacity: 0; translate: 0 -1cqw; } to { opacity: 1; translate: 0 0; } }
+/* เส้นบางไล่จางหน้าข้อความ เหมือนขีดคั่นที่เขียนด้วยมือ */
+html.crystal-mode .ct-sub::before {
+  content: ''; flex: none; width: 3.2cqw; min-width: 18px; height: 1px;
+  background: linear-gradient(90deg, rgba(190, 225, 238, 0), rgba(190, 225, 238, .75));
+}
+@keyframes ct-in { from { opacity: 0; translate: 0 -1cqw; filter: blur(3px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
 
 /* ---------- เศษแก้ว/ฝุ่นลอย (crystals.js สร้างให้ สุ่มตำแหน่ง/ขนาด/ความเร็ว) ---------- */
 html.crystal-mode .dust {
@@ -141,9 +158,9 @@ html.crystal-mode .crystal:focus-visible { outline: 2px solid rgba(255, 255, 255
 html.crystal-mode .crystal::after {
   content: attr(data-label);
   position: absolute; left: 0; right: 0; top: 100%; margin: 8px auto 0; width: max-content;
-  padding: 4px 12px; border-radius: 99px; white-space: nowrap;
+  padding: 4px 14px; border-radius: 99px; white-space: nowrap;
   background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .25); color: #fff;
-  font: 600 clamp(11px, 1.3vw, 15px)/1.3 'Anuphan', sans-serif;
+  font: 400 clamp(12px, 1.4vw, 16px)/1.4 'Taviraj', 'Anuphan', serif; letter-spacing: .03em;
   opacity: 0; transition: opacity .25s; pointer-events: none;
 }
 html.crystal-mode .crystal:hover::after,
@@ -167,7 +184,7 @@ html.crystal-mode dialog::backdrop { backdrop-filter: none; -webkit-backdrop-fil
   color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: 18px;
   background: rgba(18, 18, 24, .96);
 }
-#crystalPicker h2 { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+#crystalPicker h2 { margin: 0 0 14px; font-family: 'Taviraj', 'Cormorant Garamond', serif; font-size: 18px; font-weight: 500; letter-spacing: .02em; }
 #crystalPicker .picker-list { display: grid; gap: 8px; }
 #crystalPicker .picker-list button {
   width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer;
