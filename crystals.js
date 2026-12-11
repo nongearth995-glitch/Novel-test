@@ -12,13 +12,23 @@
   const root = document.documentElement;
   if (!root.classList.contains('crystal-mode')) return;
 
+  /* ===== ตั้งเวลากระพริบของคริสตัลก้อนที่ 3 =====
+     คริสตัลก้อนที่ 3 จะกระพริบเป็นขาวดำ + ดับแสงเรืองแสง แล้วค่อย ๆ กลับมาเรืองแสงเหมือนเดิม
+     ผูกกับเวลาของวิดีโอโดยตรง วิดีโอวนซ้ำเมื่อไหร่ เอฟเฟกต์ก็วนซ้ำตามเมื่อนั้น
+     FLASH_START  = วินาทีของวิดีโอที่เข็มนาฬิกาเริ่มหมุนแปลก ๆ (ประมาณ 9 กว่าวินาที)
+     FLASH_LENGTH = ความยาวช่วงที่เข็มหมุนแปลก ๆ (วินาที) */
+  const FLASH_START = 9.2;
+  const FLASH_LENGTH = 2.4;
+
   const video = document.querySelector('.cracks-video');
   const frame = document.querySelector('.crystal-frame');
   const picker = document.getElementById('crystalPicker');
+  const dialogs = [...document.querySelectorAll('dialog')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anyDialogOpen = () => dialogs.some(d => d.open);
 
-  // ปรับเฟรมให้ตรงสัดส่วนของวิดีโอจริง คริสตัล (เป็น %) จะอยู่ที่เดิมทุกขนาดหน้าจอ
   if (video && frame) {
+    // ปรับเฟรมให้ตรงสัดส่วนของวิดีโอจริง คริสตัล (เป็น %) จะอยู่ที่เดิมทุกขนาดหน้าจอ
     const fit = () => {
       if (video.videoWidth && video.videoHeight) {
         frame.style.setProperty('--vr', (video.videoWidth / video.videoHeight).toFixed(4));
@@ -27,16 +37,26 @@
     video.addEventListener('loadedmetadata', fit);
     fit();
 
-    // ถ้าเบราว์เซอร์บล็อกการเล่นอัตโนมัติ แตะครั้งแรกที่ไหนก็ได้เพื่อให้เล่น
     if (!reduceMotion) {
+      // ถ้าเบราว์เซอร์บล็อกการเล่นอัตโนมัติ แตะครั้งแรกที่ไหนก็ได้เพื่อให้เล่น
       document.addEventListener('pointerdown', () => {
-        if (video.paused) video.play()?.catch?.(() => {});
+        if (video.paused && !anyDialogOpen()) video.play()?.catch?.(() => {});
       }, true);
+
+      // เปิดหน้าต่างใด ๆ (เลือกตอน / หน้าอ่าน) แล้วพักวิดีโอ ปิดแล้วเล่นต่อ
+      // วิดีโอที่ถูกบังอยู่ไม่ต้องถอดรหัสภาพ ทำให้หน้าต่างเปิดลื่นขึ้น
+      const syncPlayback = () => {
+        if (anyDialogOpen()) video.pause();
+        else video.play()?.catch?.(() => {});
+      };
+      const watcher = new MutationObserver(syncPlayback);
+      dialogs.forEach(d => watcher.observe(d, { attributes: true, attributeFilter: ['open'] }));
     }
   }
 
   // ถ้าอัพภาพคริสตัลจริงไว้ที่ images/crystal-1.png ... crystal-4.png ใช้ภาพนั้นแทนคริสตัลที่วาดด้วย CSS
-  document.querySelectorAll('.crystal-frame > .crystal').forEach((el, i) => {
+  const crystals = [...document.querySelectorAll('.crystal-frame > .crystal')];
+  crystals.forEach((el, i) => {
     const url = `images/crystal-${i + 1}.png`;
     const img = new Image();
     img.onload = () => {
@@ -45,6 +65,47 @@
     };
     img.src = url;
   });
+
+  /* ===== คริสตัลก้อนที่ 3: กระพริบขาวดำตามจังหวะเข็มนาฬิกา ===== */
+  const flashEl = crystals[2];
+  if (video && flashEl && !reduceMotion) {
+    // ช่วง (สัดส่วน 0-1 ของ FLASH_LENGTH) ที่ดับแสงเป็นขาวดำ แล้วหลังจุดสุดท้ายค่อย ๆ กลับมาเรืองแสง
+    const OFF = [[0.08, 0.14], [0.20, 0.25], [0.31, 0.35], [0.42, 0.62]];
+    const RETURN_FROM = 0.62;
+
+    const stateAt = p => {
+      if (p >= RETURN_FROM) {
+        const k = ((p - RETURN_FROM) / (1 - RETURN_FROM)) ** 2;   // ค่อย ๆ กลับมาสี + เรืองแสง
+        return { bw: 1 - k, glow: k };
+      }
+      return OFF.some(([a, b]) => p >= a && p < b) ? { bw: 1, glow: 0 } : { bw: 0, glow: 1 };
+    };
+
+    let last = '';
+    const apply = time => {
+      const p = (time - FLASH_START) / FLASH_LENGTH;
+      let css = '';
+      if (p >= 0 && p < 1) {
+        const { bw, glow } = stateAt(p);
+        css = `grayscale(${bw.toFixed(2)}) brightness(${(0.65 + 0.35 * glow).toFixed(2)}) ` +
+              `drop-shadow(0 0 1px rgba(220, 250, 255, ${(0.95 * glow).toFixed(2)})) ` +
+              `drop-shadow(0 0 14px rgba(120, 210, 235, ${(0.38 * glow).toFixed(2)}))`;
+      }
+      if (css === last) return;
+      last = css;
+      flashEl.classList.toggle('flashing', !!css);
+      if (css) flashEl.style.setProperty('filter', css);
+      else flashEl.style.removeProperty('filter');           // กลับไปใช้สไตล์ปกติ (รวมถึงตอน hover)
+    };
+
+    if (typeof video.requestVideoFrameCallback === 'function') {
+      const tick = (_now, meta) => { apply(meta.mediaTime); video.requestVideoFrameCallback(tick); };
+      video.requestVideoFrameCallback(tick);
+    } else {
+      const tick = () => { apply(video.currentTime); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
+  }
 
   // ป็อปอัปเลือกตอนของคริสตัลแบบกลุ่ม (ก้อนที่ 2 และ 4)
   const novel = typeof EchoNovel !== 'undefined' ? EchoNovel : null;

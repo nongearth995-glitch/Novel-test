@@ -2,7 +2,8 @@
    - ปิดโหมดนี้: เอาคลาส crystal-mode ออกจาก <html> ใน index.html เว็บเดิมทั้งหมดจะกลับมา
    - ตำแหน่ง/ขนาดคริสตัล: แก้ left/top/width/height (เป็น % ของเฟรมวิดีโอ) ในส่วน "ตำแหน่งคริสตัล" ด้านล่าง
      (ไม่ใช้ style="" ใน HTML เพราะ CSP ของหน้าบล็อก inline style)
-   - อยากใช้ภาพคริสตัลจริง: อัพ images/crystal-1.png ถึง crystal-4.png (พื้นโปร่งใส) ระบบจะใช้แทนคริสตัลที่วาดด้วย CSS เอง */
+   - อยากใช้ภาพคริสตัลจริง: อัพ images/crystal-1.png ถึง crystal-4.png (พื้นโปร่งใส) ระบบจะใช้แทนคริสตัลที่วาดด้วย CSS เอง
+   - จังหวะกระพริบของคริสตัลก้อนที่ 3 ตั้งเวลาที่ต้นไฟล์ crystals.js (FLASH_START / FLASH_LENGTH) */
 
 html.crystal-mode,
 html.crystal-mode body { background: #000; height: 100%; overflow: hidden; }
@@ -21,7 +22,7 @@ html.crystal-mode .crystal-stage {
   position: fixed; inset: 0; z-index: 5; display: block; overflow: hidden; background: #000;
 }
 
-/* เฟรมวิดีโอเต็มจอแบบ cover: ขยายให้คลุมทั้งหน้าจอ ไม่เหลือแถบดำซ้าย-ขวา (ส่วนที่เกินถูกตัดเล็กน้อย)
+/* เฟรมวิดีโอเต็มจอแบบ cover: ขยายให้คลุมทั้งหน้าจอ ไม่เหลือแถบดำซ้าย-ขวา
    สัดส่วนจริงใส่โดย crystals.js ผ่านตัวแปร --vr  หน้าจอแนวตั้ง (มือถือ) ใช้แบบ contain เพื่อให้เห็นคริสตัลครบ */
 html.crystal-mode .crystal-frame {
   display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -47,13 +48,19 @@ html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: 54%; top: 57%
 html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 70%; top: 38%; width: 12%; height: 21.5%; --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --delay: -4.5s; }
 
 /* ---------- ตัวคริสตัล ---------- */
+/* ลอยขึ้นลงที่ตัวปุ่มเอง (ไม่ใช่ลูกของ filter) เบราว์เซอร์จึงไม่ต้องคำนวณแสงเรืองใหม่ทุกเฟรม */
 html.crystal-mode .crystal {
   display: block; position: absolute; z-index: 1;
   padding: 0; border: 0; background: transparent;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 0 1px rgba(220, 250, 255, .95)) drop-shadow(0 0 14px rgba(120, 210, 235, .38));
-  transition: filter .3s, transform .3s;
+  transition: filter .3s;
+  animation: crystal-float 6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: translate, rotate;
 }
+/* ตอนกำลังกระพริบ (crystals.js ใส่คลาสนี้) ให้เปลี่ยนทันที ไม่ไล่เฉด */
+html.crystal-mode .crystal.flashing { transition: none; }
 
 /* ตัวแก้วที่วาดด้วย CSS: โปร่งแสง มีเงาสะท้อนและเส้นเหลี่ยม */
 html.crystal-mode .crystal::before {
@@ -64,8 +71,6 @@ html.crystal-mode .crystal::before {
     linear-gradient(62deg, transparent 58%, rgba(255, 255, 255, .32) 59.5%, transparent 62%),
     conic-gradient(from 25deg at 48% 52%, rgba(255, 255, 255, .34), rgba(110, 190, 215, .10), rgba(255, 255, 255, .30), rgba(90, 150, 180, .14), rgba(255, 255, 255, .34)),
     linear-gradient(140deg, rgba(210, 248, 255, .55), rgba(120, 170, 195, .16) 48%, rgba(170, 235, 248, .45));
-  animation: crystal-float 6s ease-in-out infinite;
-  animation-delay: var(--delay, 0s);
   transition: transform .3s;
 }
 
@@ -99,16 +104,18 @@ html.crystal-mode .crystal:focus-visible::after { opacity: 1; }
   50% { translate: 0 -5%; rotate: 2deg; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.crystal-mode .crystal::before { animation: none; }
+  html.crystal-mode .crystal { animation: none; }
 }
+
+/* ---------- ไม่ให้เบลอพื้นหลังที่เป็นวิดีโอ (เบลอทับวิดีโอที่กำลังเล่นทำให้กระตุกตอนเปิดหน้าต่าง) ---------- */
+html.crystal-mode dialog::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, .72); }
 
 /* รายชื่อตอนของคริสตัลแบบกลุ่ม (ก้อนที่ 2 และ 4) */
 #crystalPicker {
   width: min(92vw, 440px); max-height: 80vh; overflow: auto; padding: 20px;
   color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: 18px;
-  background: rgba(18, 18, 24, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  background: rgba(18, 18, 24, .96);
 }
-#crystalPicker::backdrop { background: rgba(0, 0, 0, .55); }
 #crystalPicker h2 { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
 #crystalPicker .picker-list { display: grid; gap: 8px; }
 #crystalPicker .picker-list button {
@@ -118,3 +125,12 @@ html.crystal-mode .crystal:focus-visible::after { opacity: 1; }
 }
 #crystalPicker .picker-list button:hover,
 #crystalPicker .picker-list button:focus-visible { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); outline: none; }
+
+/* ---------- ช่องเลือกตอนในหน้าอ่าน ----------
+   เดิมตัวหนังสือในรายการเป็นสีเข้ม (#111) แต่พื้นรายการเป็นสีมืดของโหมดมืดทั้งเว็บ จึงอ่านไม่ออก
+   ตอนนี้พื้น/ตัวหนังสือของรายการตามธีมของหน้าอ่าน (มืด / เซเปีย / สว่าง) */
+#reader[data-theme="dark"] { color-scheme: dark; }
+#reader[data-theme="sepia"],
+#reader[data-theme="light"] { color-scheme: light; }
+#reader .r-bar select { background-color: var(--r-bar); color: var(--r-fg); max-width: 46vw; }
+#reader .r-bar select option { background-color: var(--r-bar); color: var(--r-fg); }
