@@ -24,6 +24,7 @@
   const frame = document.querySelector('.crystal-frame');
   const picker = document.getElementById('crystalPicker');
   const dialogs = [...document.querySelectorAll('dialog')];
+  const novel = typeof EchoNovel !== 'undefined' ? EchoNovel : null;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const anyDialogOpen = () => dialogs.some(d => d.open);
 
@@ -43,10 +44,12 @@
         if (video.paused && !anyDialogOpen()) video.play()?.catch?.(() => {});
       }, true);
 
-      // เปิดหน้าต่างใด ๆ (เลือกตอน / หน้าอ่าน) แล้วพักวิดีโอ ปิดแล้วเล่นต่อ
+      // เปิดหน้าต่างใด ๆ (เลือกตอน / หน้าอ่าน) แล้วพักวิดีโอ ปิดแล้วเล่นต่อ (เศษแก้วลอยก็หยุดด้วย)
       // วิดีโอที่ถูกบังอยู่ไม่ต้องถอดรหัสภาพ ทำให้หน้าต่างเปิดลื่นขึ้น
       const syncPlayback = () => {
-        if (anyDialogOpen()) video.pause();
+        const open = anyDialogOpen();
+        root.classList.toggle('dialog-open', open);
+        if (open) video.pause();
         else video.play()?.catch?.(() => {});
       };
       const watcher = new MutationObserver(syncPlayback);
@@ -65,6 +68,36 @@
     };
     img.src = url;
   });
+
+  /* ===== ชื่อเรื่อง + ข้อความนำ + เศษแก้ว/ฝุ่นลอย (สไตล์อยู่ใน crystals.css) =====
+     สร้างด้วย JS และใส่ต่อท้ายเฟรม จึงอยู่เหนือวิดีโอ แต่อยู่ใต้คริสตัล */
+  if (frame) {
+    const make = (tag, cls) => { const el = document.createElement(tag); el.className = cls; return el; };
+
+    const box = make('div', 'crystal-title');
+    const name = make('span', 'ct-name');
+    name.textContent = novel?.title || 'The Rift';
+    const sub = make('span', 'ct-sub');
+    sub.textContent = 'แตะคริสตัลเพื่อเริ่มอ่าน';
+    box.append(name, sub);
+    frame.append(box);
+
+    if (!reduceMotion) {
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      for (let i = 0; i < 30; i++) {
+        const shard = i % 4 === 0;
+        const d = make('i', shard ? 'dust shard' : 'dust');
+        d.style.setProperty('--x', `${rnd(14, 82).toFixed(1)}%`);
+        d.style.setProperty('--y', `${rnd(14, 88).toFixed(1)}%`);
+        d.style.setProperty('--s', `${(shard ? rnd(0.7, 1.4) : rnd(0.25, 0.55)).toFixed(2)}cqw`);
+        d.style.setProperty('--r', `${Math.round(rnd(0, 360))}deg`);
+        d.style.setProperty('--dx', `${rnd(-4, 4).toFixed(1)}cqw`);
+        d.style.setProperty('--d', `${rnd(9, 20).toFixed(1)}s`);
+        d.style.setProperty('--dl', `-${rnd(0, 20).toFixed(1)}s`);
+        frame.append(d);
+      }
+    }
+  }
 
   /* ===== คริสตัลก้อนที่ 3: กระพริบขาวดำตามจังหวะเข็มนาฬิกา ===== */
   const flashEl = crystals[2];
@@ -108,7 +141,6 @@
   }
 
   // ป็อปอัปเลือกตอนของคริสตัลแบบกลุ่ม (ก้อนที่ 2 และ 4)
-  const novel = typeof EchoNovel !== 'undefined' ? EchoNovel : null;
   const groups = document.querySelectorAll('[data-crystal="group"]');
   if (!picker || !groups.length || !novel) return;
 
