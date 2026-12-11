@@ -45,20 +45,21 @@ html.crystal-mode .cracks-video.cracks-video {
   opacity: 1 !important; display: block !important;
 }
 
-/* ---------- ชื่อเรื่อง + ข้อความนำ (มุมซ้ายบน หลบเข็มนาฬิกากลางภาพ) ---------- */
+/* ---------- ชื่อเรื่อง + ข้อความนำ (มุมซ้ายบน หลบเข็มนาฬิกากลางภาพ) ----------
+   ขนาดตัวหนังสือมีขั้นต่ำ (max) เพื่อให้อ่านออกบนมือถือแนวตั้งที่เฟรมเล็ก */
 html.crystal-mode .crystal-title {
   position: absolute; left: 12%; top: 8%; z-index: 0; pointer-events: none;
   display: flex; flex-direction: column; gap: .8cqw;
   animation: ct-in 2.2s ease-out both;
 }
 html.crystal-mode .ct-name {
-  font: 700 4.2vw/1 'Noto Serif Thai', serif; font-size: 4.2cqw;
+  font: 700 4.2vw/1 'Noto Serif Thai', serif; font-size: max(4.2cqw, 16px);
   letter-spacing: .3em; text-transform: uppercase;
   color: rgba(236, 246, 250, .92);
   text-shadow: 0 0 18px rgba(130, 210, 235, .45), 0 0 2px rgba(255, 255, 255, .8);
 }
 html.crystal-mode .ct-sub {
-  font: 400 1.3vw/1.4 'Anuphan', sans-serif; font-size: 1.3cqw;
+  font: 400 1.3vw/1.4 'Anuphan', sans-serif; font-size: max(1.3cqw, 11px);
   letter-spacing: .18em; color: rgba(210, 230, 240, .62);
 }
 @keyframes ct-in { from { opacity: 0; translate: 0 -1cqw; } to { opacity: 1; translate: 0 0; } }
@@ -86,11 +87,14 @@ html.crystal-mode .dust.shard {
 /* ตอนมีหน้าต่างเปิดอยู่ หยุดเศษแก้วไว้ด้วย ช่วยลดภาระเครื่อง */
 html.crystal-mode.dialog-open .dust { animation-play-state: paused; }
 
-/* ---------- ตำแหน่งคริสตัล (เป็น % ของเฟรมวิดีโอ) กว้าง 15% สูง 26.7% = สี่เหลี่ยมจัตุรัสบนวิดีโอ 16:9 ---------- */
-html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: 14%; top: 33%; width: 15%; height: 26.7%; --shape: polygon(50% 0, 100% 36%, 84% 100%, 16% 92%, 0 32%); --delay: 0s; }
-html.crystal-mode .crystal-frame > .crystal:nth-of-type(2) { left: 31%; top: 55%; width: 15%; height: 26.7%; --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --delay: -1.5s; }
-html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: 52%; top: 55%; width: 15%; height: 26.7%; --shape: polygon(58% 0, 100% 58%, 72% 100%, 18% 72%, 0 28%); --delay: -3s; }
-html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 69%; top: 33%; width: 15%; height: 26.7%; --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --delay: -4.5s; }
+/* ---------- ตำแหน่งคริสตัล (เป็น % ของเฟรมวิดีโอ) ----------
+   ขยายจากเดิม 15% x 26.7% เป็น 18% x 32% (ยังเป็นสี่เหลี่ยมจัตุรัสบนวิดีโอ 16:9) โดยคงจุดกึ่งกลางเดิมไว้
+   จุดกึ่งกลาง: ก้อน 1 = (21.5, 46.35)  ก้อน 2 = (38.5, 68.35)  ก้อน 3 = (59.5, 68.35)  ก้อน 4 = (76.5, 46.35)
+   อยากใหญ่/เล็กกว่านี้: เปลี่ยน width และ height (height = width x 1.7778) แล้วขยับ left/top ให้จุดกึ่งกลางเท่าเดิม */
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: 12.5%; top: 30.35%; width: 18%; height: 32%; --shape: polygon(50% 0, 100% 36%, 84% 100%, 16% 92%, 0 32%); --delay: 0s; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(2) { left: 29.5%; top: 52.35%; width: 18%; height: 32%; --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --delay: -1.5s; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: 50.5%; top: 52.35%; width: 18%; height: 32%; --shape: polygon(58% 0, 100% 58%, 72% 100%, 18% 72%, 0 28%); --delay: -3s; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 67.5%; top: 30.35%; width: 18%; height: 32%; --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --delay: -4.5s; }
 
 /* ---------- ตัวคริสตัล ---------- */
 /* ลอยขึ้นลงที่ตัวปุ่มเอง (ไม่ใช่ลูกของ filter) เบราว์เซอร์จึงไม่ต้องคำนวณแสงเรืองใหม่ทุกเฟรม
