@@ -52,7 +52,8 @@ const NovelDatabase = [
 
 ________________________________________________________________________` }
     ]
-  }
+  },
+  EchoNovel
 ];
 
 // เครดิตรูปสไลด์ 4 รูป: แก้ text = ชื่อที่แสดง, url = ลิงก์ TikTok ของเจ้าของภาพ
@@ -457,6 +458,7 @@ function showChapter(index) {
   $('rChapter').textContent = chapter.title;
   $('rText').style.fontSize = `${state.fontSize}px`;
   $('fontSize').textContent = `${state.fontSize}px`;
+  $('rText').className = n.layout ? `r-text ${n.layout}` : 'r-text';
   $('rText').innerHTML = `<h1>${esc(chapter.title)}</h1>` + renderContent(chapter.content);
 
   $('chapterSelect').innerHTML = n.chapters.map((c, i) =>
@@ -476,6 +478,8 @@ function showChapter(index) {
 }
 
 // บรรทัดว่าง = เว้นช่วงในเนื้อเรื่อง, เส้น ____ หรือ ---- = เส้นคั่น
+// ## หัวข้อย่อย (กึ่งกลาง ตัวเอียง), >> ข้อความกึ่งกลาง, **ตัวหนา**
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 function renderContent(text) {
   let html = '', blanks = 0;
   for (const raw of text.split('\n')) {
@@ -483,7 +487,10 @@ function renderContent(text) {
     if (!line) { blanks++; continue; }
     if (html && blanks) html += '<div class="gap"></div>'.repeat(Math.min(blanks, 2));
     blanks = 0;
-    html += /^[_\-=]{5,}$/.test(line) ? '<hr>' : `<p>${esc(line)}</p>`;
+    if (/^[_\-=]{5,}$/.test(line)) html += '<hr>';
+    else if (line.startsWith('## ')) html += `<h2 class="sub">${inline(line.slice(3))}</h2>`;
+    else if (line.startsWith('>> ')) html += `<p class="center">${inline(line.slice(3))}</p>`;
+    else html += `<p>${inline(line)}</p>`;
   }
   return html;
 }
