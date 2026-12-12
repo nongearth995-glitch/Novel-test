@@ -1,8 +1,8 @@
-// เอฟเฟกต์ flash ตอนเข้าหน้าอ่านเนื้อเรื่อง (โหมด crystal)
-//   - กดคริสตัลที่เปิดอ่านตรง (ก้อน 1, 3)      -> flash ก่อน แล้วค่อยเข้าเนื้อเรื่อง
-//   - คริสตัลที่มีป็อปอัปเลือกตอน (ก้อน 2, 4)   -> เลือกตอนก่อน แล้วค่อย flash เข้าเนื้อเรื่อง
-//   - ปุ่ม "ตอนต่อไป" ที่เป็นรูปคริสตัล          -> flash แล้วไปตอนถัดไป
-// ดักคลิกตอนที่ยังไม่ถึง app.js (capture) แล้วเรียก openReader / goChapter เองตอนจอขาวสุด
+// เอฟเฟกต์ตอนเข้าหน้าอ่านเนื้อเรื่อง (โหมด crystal): "เบลอผ่านแสงคริสตัล" (นุ่ม ไม่วาบขาว ไม่มืด)
+//   - กดคริสตัลที่เปิดอ่านตรง (ก้อน 1, 3)      -> จอเบลอ+โทนฟ้าอ่อน แล้วเข้าเนื้อเรื่อง
+//   - คริสตัลที่มีป็อปอัปเลือกตอน (ก้อน 2, 4)   -> เลือกตอนก่อน แล้วค่อยทำเอฟเฟกต์เข้าเนื้อเรื่อง
+//   - ปุ่ม "ตอนต่อไป" ที่เป็นรูปคริสตัล          -> ทำเอฟเฟกต์แล้วไปตอนถัดไป
+// ดักคลิกตอนที่ยังไม่ถึง app.js (capture) แล้วเรียก openReader / goChapter เองตอนจอเบลอสุด
 // ไม่ต้องแก้ app.js / crystals.js (ต้องโหลดหลัง crystals.js)
 (() => {
   'use strict';
@@ -10,32 +10,33 @@
   const root = document.documentElement;
   if (!root.classList.contains('crystal-mode')) return;
 
-  /* ===== ตั้งค่า flash (มิลลิวินาที) ===== */
-  const FLASH_IN = 160;       // จอค่อย ๆ ขาวขึ้นจนสุด
-  const FLASH_HOLD = 70;      // ค้างขาวสุด (ช่วงนี้แหละที่สลับเข้าหน้าอ่าน)
-  const WHITE_OUT = 500;      // สีขาวจางหาย
-  const BLUR_OUT = 1100;      // หน้าอ่านเบลอ แล้วค่อย ๆ ชัดขึ้น (ยาวกว่าสีขาวนิดหน่อย)
-  const BLUR_PX = 22;         // ความเบลอตอนเริ่ม
-  const FLASH_COLOR = '#ffffff';
+  /* ===== ตั้งค่า (มิลลิวินาที) ===== */
+  const IN_MS = 380;          // จอเบลอลงช้า ๆ
+  const HOLD_MS = 60;         // ค้างเบลอสุด (ช่วงนี้แหละที่สลับเข้าหน้าอ่าน)
+  const TINT_OUT_MS = 900;    // โทนฟ้าจางหาย
+  const BLUR_OUT_MS = 1000;   // หน้าอ่านค่อย ๆ ชัดขึ้น
+  const BLUR_PX = 18;         // ความเบลอสูงสุด
+  const TINT = 'rgba(150, 225, 245, 0.26)';   // โทนฟ้าอ่อนของคริสตัล (อยากอ่อนลง ลดเลขท้าย 0.26)
+  const CLEAR = 'rgba(150, 225, 245, 0)';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const picker = document.getElementById('crystalPicker');
   const chapterSelect = document.getElementById('chapterSelect');
 
-  // ใช้ <dialog> เป็นฉาก flash เพราะอยู่ชั้นบนสุด (top layer) บังได้ทั้งป็อปอัปเลือกตอนและหน้าอ่าน
+  // ใช้ <dialog> เป็นฉากเอฟเฟกต์ เพราะอยู่ชั้นบนสุด (top layer) บังได้ทั้งป็อปอัปเลือกตอนและหน้าอ่าน
   const overlay = document.createElement('dialog');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.tabIndex = -1;
   Object.entries({
     position: 'fixed', inset: '0', width: '100%', height: '100%',
-    maxWidth: 'none', maxHeight: 'none', margin: '0', padding: '0',
+    'max-width': 'none', 'max-height': 'none', margin: '0', padding: '0',
     border: '0', outline: 'none', overflow: 'hidden',
-    background: FLASH_COLOR, opacity: '0', 'pointer-events': 'none'
-  }).forEach(([k, v]) => overlay.style.setProperty(k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), v));
+    background: 'transparent', 'pointer-events': 'none'
+  }).forEach(([k, v]) => overlay.style.setProperty(k, v));
   overlay.classList.add('flash-overlay');
   overlay.addEventListener('cancel', e => e.preventDefault());   // กัน Esc ปิดกลางทาง
 
-  // crystals.css ทำฉากหลังของ <dialog> ทุกตัวให้มืด (rgba(0,0,0,.72)) ฉาก flash ต้องไม่มีความมืดนี้
+  // crystals.css ทำฉากหลังของ <dialog> ทุกตัวให้มืด (rgba(0,0,0,.72)) ฉากนี้ต้องไม่มีความมืดนั้น
   // ใช้ constructable stylesheet (CSP อนุญาต เพราะไม่ใช่ inline style)
   try {
     const sheet = new CSSStyleSheet();
@@ -45,38 +46,41 @@
 
   let busy = false;
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const blurOf = px => `blur(${px}px)`;
 
-  // flash: จอขาว -> (ตอนขาวสุด) ทำ action -> จางหาย
+  // เบลอ+โทนฟ้า -> (ตอนเบลอสุด) ทำ action -> ค่อย ๆ ชัด
   const flashThen = action => {
     if (busy) return;
     if (reduceMotion || typeof overlay.animate !== 'function') { action(); return; }
     busy = true;
     if (!overlay.isConnected) document.body.append(overlay);
-    overlay.style.setProperty('opacity', '0');
     overlay.showModal();
 
-    overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLASH_IN, easing: 'ease-in', fill: 'forwards' })
-      .finished
-      .then(() => wait(FLASH_HOLD))
+    const tintIn = overlay.animate(
+      [{ backgroundColor: CLEAR }, { backgroundColor: TINT }],
+      { duration: IN_MS, easing: 'ease-in-out', fill: 'forwards' });
+    const blurIn = overlay.animate(
+      [{ backdropFilter: blurOf(0), webkitBackdropFilter: blurOf(0) }, { backdropFilter: blurOf(BLUR_PX), webkitBackdropFilter: blurOf(BLUR_PX) }],
+      { duration: IN_MS, easing: 'ease-in-out', fill: 'forwards' });
+
+    Promise.all([tintIn.finished, blurIn.finished])
+      .then(() => wait(HOLD_MS))
       .then(() => {
         try { action(); } catch (err) { console.error(err); }
-        // action เปิดหน้าต่างใหม่ซึ่งจะทับ flash: ยกฉาก flash กลับขึ้นบนสุด (ทำต่อเนื่อง ไม่มีเฟรมกะพริบ)
+        // action เปิดหน้าต่างใหม่ซึ่งจะทับฉากนี้: ยกฉากกลับขึ้นบนสุด (ทำต่อเนื่อง ไม่มีเฟรมกะพริบ)
         overlay.close();
         overlay.showModal();
-        // ขาวจางหาย พร้อมเบลอหน้าอ่านที่อยู่ข้างหลัง แล้วค่อย ๆ ชัดขึ้น (ไม่มีความมืด)
-        const blurOn = `blur(${BLUR_PX}px)`;
-        const white = overlay.animate(
-          [{ backgroundColor: 'rgba(255, 255, 255, 1)' }, { backgroundColor: 'rgba(255, 255, 255, 0)' }],
-          { duration: WHITE_OUT, easing: 'ease-out', fill: 'forwards' });
-        const blur = overlay.animate(
-          [{ backdropFilter: blurOn, webkitBackdropFilter: blurOn }, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)' }],
-          { duration: BLUR_OUT, easing: 'ease-out', fill: 'forwards' });
-        return Promise.all([white.finished, blur.finished]);
+        const tintOut = overlay.animate(
+          [{ backgroundColor: TINT }, { backgroundColor: CLEAR }],
+          { duration: TINT_OUT_MS, easing: 'ease-out', fill: 'forwards' });
+        const blurOut = overlay.animate(
+          [{ backdropFilter: blurOf(BLUR_PX), webkitBackdropFilter: blurOf(BLUR_PX) }, { backdropFilter: blurOf(0), webkitBackdropFilter: blurOf(0) }],
+          { duration: BLUR_OUT_MS, easing: 'ease-out', fill: 'forwards' });
+        return Promise.all([tintOut.finished, blurOut.finished]);
       })
       .catch(() => {})
       .finally(() => {
         overlay.getAnimations().forEach(a => a.cancel());
-        overlay.style.setProperty('opacity', '0');
         if (overlay.open) overlay.close();
         busy = false;
       });
@@ -86,7 +90,7 @@
     const t = e.target;
     if (!(t instanceof Element)) return;
 
-    // 1) เลือกตอนจากป็อปอัปของคริสตัลก้อน 2 / 4 แล้ว -> flash
+    // 1) เลือกตอนจากป็อปอัปของคริสตัลก้อน 2 / 4 แล้ว
     const pick = picker && t.closest('#crystalPicker [data-read]');
     if (pick) {
       e.stopPropagation();
@@ -96,7 +100,7 @@
       return;
     }
 
-    // 2) กดคริสตัลที่เปิดอ่านตรง (ก้อน 1 / 3) -> flash
+    // 2) กดคริสตัลที่เปิดอ่านตรง (ก้อน 1 / 3)
     const crystal = t.closest('.crystal[data-read]');
     if (crystal) {
       e.stopPropagation();
@@ -106,7 +110,7 @@
       return;
     }
 
-    // 3) ปุ่ม "ตอนต่อไป" ที่เป็นรูปคริสตัลในหน้าอ่าน -> flash
+    // 3) ปุ่ม "ตอนต่อไป" ที่เป็นรูปคริสตัลในหน้าอ่าน
     const next = t.closest('#nextBtn.crystal-next');
     if (next && !next.disabled && chapterSelect) {
       e.stopPropagation();
