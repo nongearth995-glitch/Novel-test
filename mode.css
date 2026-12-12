@@ -1,0 +1,20 @@
+/* ปุ่มสลับหน้าเว็บ echo / ปกติ (สร้างโดย mode.js) */
+.view-switch {
+  position: fixed; z-index: 20;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 4px; padding: 4px;
+  border-radius: 99px; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(18, 18, 24, .85); box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+}
+.view-switch a {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 64px; min-height: 36px; padding: 0 14px;
+  border-radius: 99px; color: #fff; text-decoration: none;
+  font: 500 14px/1 'Anuphan', sans-serif;
+}
+.view-switch a[aria-current="page"] { background: #fff; color: #121218; }
+.view-switch a:focus-visible { outline: 2px solid #7fd6ee; outline-offset: 2px; }
+
+/* โหมดปกติ: เผื่อที่ท้ายหน้าไม่ให้ปุ่มบังเนื้อหา */
+html:not(.crystal-mode) body { padding-bottom: 72px; }
