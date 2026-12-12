@@ -13,7 +13,9 @@
   /* ===== ตั้งค่า flash (มิลลิวินาที) ===== */
   const FLASH_IN = 160;       // จอค่อย ๆ ขาวขึ้นจนสุด
   const FLASH_HOLD = 70;      // ค้างขาวสุด (ช่วงนี้แหละที่สลับเข้าหน้าอ่าน)
-  const FLASH_OUT = 700;      // ขาวจางลงเผยหน้าอ่าน
+  const WHITE_OUT = 500;      // สีขาวจางหาย
+  const BLUR_OUT = 1100;      // หน้าอ่านเบลอ แล้วค่อย ๆ ชัดขึ้น (ยาวกว่าสีขาวนิดหน่อย)
+  const BLUR_PX = 22;         // ความเบลอตอนเริ่ม
   const FLASH_COLOR = '#ffffff';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +32,16 @@
     border: '0', outline: 'none', overflow: 'hidden',
     background: FLASH_COLOR, opacity: '0', 'pointer-events': 'none'
   }).forEach(([k, v]) => overlay.style.setProperty(k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), v));
+  overlay.classList.add('flash-overlay');
   overlay.addEventListener('cancel', e => e.preventDefault());   // กัน Esc ปิดกลางทาง
+
+  // crystals.css ทำฉากหลังของ <dialog> ทุกตัวให้มืด (rgba(0,0,0,.72)) ฉาก flash ต้องไม่มีความมืดนี้
+  // ใช้ constructable stylesheet (CSP อนุญาต เพราะไม่ใช่ inline style)
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('html.crystal-mode dialog.flash-overlay::backdrop { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  } catch (err) { console.warn('flash: ปิดความมืดของฉากหลังไม่ได้', err); }
 
   let busy = false;
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -52,7 +63,15 @@
         // action เปิดหน้าต่างใหม่ซึ่งจะทับ flash: ยกฉาก flash กลับขึ้นบนสุด (ทำต่อเนื่อง ไม่มีเฟรมกะพริบ)
         overlay.close();
         overlay.showModal();
-        return overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLASH_OUT, easing: 'ease-out', fill: 'forwards' }).finished;
+        // ขาวจางหาย พร้อมเบลอหน้าอ่านที่อยู่ข้างหลัง แล้วค่อย ๆ ชัดขึ้น (ไม่มีความมืด)
+        const blurOn = `blur(${BLUR_PX}px)`;
+        const white = overlay.animate(
+          [{ backgroundColor: 'rgba(255, 255, 255, 1)' }, { backgroundColor: 'rgba(255, 255, 255, 0)' }],
+          { duration: WHITE_OUT, easing: 'ease-out', fill: 'forwards' });
+        const blur = overlay.animate(
+          [{ backdropFilter: blurOn, webkitBackdropFilter: blurOn }, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)' }],
+          { duration: BLUR_OUT, easing: 'ease-out', fill: 'forwards' });
+        return Promise.all([white.finished, blur.finished]);
       })
       .catch(() => {})
       .finally(() => {
