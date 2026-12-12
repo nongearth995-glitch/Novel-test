@@ -1,10 +1,14 @@
 // เอฟเฟกต์ตอนเข้าหน้าอ่านเนื้อเรื่อง (โหมด crystal): "ซูมเข้าไปในคริสตัล"
-// (ไม่มี flash ขาว ไม่เบลอ ไม่มืด: ภาพคริสตัลค่อย ๆ ขยายเข้าหาตำแหน่งที่กดแล้วจางหาย หน้าอ่านจางเข้ามาพร้อมขยับเข้าที่)
+// (ไม่มี flash ขาว ไม่เบลอ ไม่มืด: ภาพคริสตัลค่อย ๆ ขยายเข้าหาตำแหน่งที่กด หน้าอ่านจางเข้ามาทับพร้อมขยับเข้าที่)
 //   - กดคริสตัลที่เปิดอ่านตรง (ก้อน 1, 3)      -> ซูมเข้า แล้วเข้าเนื้อเรื่อง
 //   - คริสตัลที่มีป็อปอัปเลือกตอน (ก้อน 2, 4)   -> เลือกตอนก่อน แล้วค่อยซูมเข้าเนื้อเรื่อง
 //   - ปุ่ม "ตอนต่อไป" ที่เป็นรูปคริสตัล          -> เนื้อเรื่องตอนใหม่จางเข้ามา
 // ดักคลิกตอนที่ยังไม่ถึง app.js (capture) แล้วเรียก openReader / goChapter เอง
 // ไม่ต้องแก้ app.js / crystals.js (ต้องโหลดหลัง crystals.js)
+//
+// ทำไมลื่น: ใช้เฉพาะ transform + opacity (วิ่งบน GPU) / เริ่มซูมก่อนแล้วค่อยเปิดหน้าอ่านหลังซูมวิ่งไปแล้ว 2 เฟรม
+// (การสร้างเนื้อเรื่องทั้งตอนกินเวลา จะได้ไม่ทำให้ซูมสะดุด) / ภาพคริสตัลไม่จางหาย จึงไม่มีช่วงจอหม่น /
+// ปิดฉากหลังสีดำของหน้าอ่านระหว่างเล่น (กฎใน crystals.css ทำให้มันโผล่ทับทันทีแล้วดูวูบ)
 (() => {
   'use strict';
 
@@ -12,12 +16,14 @@
   if (!root.classList.contains('crystal-mode')) return;
 
   /* ===== ตั้งค่า (มิลลิวินาที) ===== */
-  const ZOOM = 1.35;          // ภาพคริสตัลขยายเข้าหาตำแหน่งที่กดกี่เท่า (1 = ไม่ซูม)
-  const STAGE_MS = 800;       // ความยาวช่วงซูม (ต้องมากกว่า READER_DELAY + READER_MS)
-  const READER_DELAY = 150;   // หน้าอ่านรอสักครู่แล้วค่อยจางเข้ามา
-  const READER_MS = 600;      // หน้าอ่านจางเข้ามา
-  const READER_FROM = 1.04;   // หน้าอ่านเริ่มที่ขยายกี่เท่าแล้วหดเข้าที่ (1 = ไม่ขยับ)
-  const NEXT_MS = 550;        // ตอนใหม่จางเข้ามา (ปุ่มตอนต่อไป)
+  const ZOOM = 1.25;          // ภาพคริสตัลขยายเข้าหาตำแหน่งที่กดกี่เท่า (1 = ไม่ซูม)
+  const STAGE_MS = 1000;      // ความยาวช่วงซูม
+  const READER_MS = 700;      // หน้าอ่านจางเข้ามา
+  const READER_FROM = 1.03;   // หน้าอ่านเริ่มที่ขยายกี่เท่าแล้วหดเข้าที่ (1 = ไม่ขยับ)
+  const PICKER_FADE_MS = 160; // ป็อปอัปเลือกตอนจางหายก่อนเข้าหน้าอ่าน
+  const NEXT_MS = 450;        // ตอนใหม่จางเข้ามา (ปุ่มตอนต่อไป)
+  const EASE_ZOOM = 'cubic-bezier(.3, 0, .2, 1)';
+  const EASE_FADE = 'cubic-bezier(.25, .1, .25, 1)';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = document.querySelector('.crystal-stage');
@@ -25,6 +31,13 @@
   const rText = document.getElementById('rText');
   const picker = document.getElementById('crystalPicker');
   const chapterSelect = document.getElementById('chapterSelect');
+
+  // ระหว่างเล่น ปิดฉากหลังสีดำของหน้าอ่าน (ใช้ constructable stylesheet ที่ CSP อนุญาต)
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('html.crystal-mode.zooming #reader::backdrop { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  } catch (err) { console.warn('crystal zoom: ปิดฉากหลังไม่ได้', err); }
 
   let busy = false;
   let origin = '50% 50%';      // จุดที่ซูมเข้าหา = กลางคริสตัลที่กดล่าสุด
@@ -35,28 +48,50 @@
   };
 
   const canAnimate = () => !reduceMotion && typeof document.body.animate === 'function';
+  const frames = n => new Promise(resolve => {
+    const step = k => (k <= 0 ? resolve() : requestAnimationFrame(() => step(k - 1)));
+    step(n);
+  });
 
-  // เข้าหน้าอ่านจากหน้าคริสตัล: ซูมคริสตัลเข้า + หน้าอ่านจางเข้า
-  const zoomIntoReader = open => {
+  // เข้าหน้าอ่านจากหน้าคริสตัล: ซูมคริสตัลเข้า -> เปิดหน้าอ่าน -> หน้าอ่านจางเข้าทับ
+  const zoomIntoReader = (open, beforeOpen) => {
     if (busy) return;
     if (!canAnimate() || !stage || !reader) { open(); return; }
     busy = true;
 
+    root.classList.add('zooming');
+    stage.style.setProperty('will-change', 'transform');
+    reader.style.setProperty('will-change', 'transform, opacity');
+
+    // ภาพคริสตัลแค่ขยาย ไม่จางหาย (หน้าอ่านทึบแสงทับอยู่ จึงไม่มีช่วงจอหม่น)
     const stageAnim = stage.animate([
-      { transform: 'scale(1)', opacity: 1, transformOrigin: origin, offset: 0 },
-      { opacity: 0, offset: 0.7 },
-      { transform: `scale(${ZOOM})`, opacity: 0, transformOrigin: origin, offset: 1 }
-    ], { duration: STAGE_MS, easing: 'ease-in' });
+      { transform: 'scale(1)', transformOrigin: origin },
+      { transform: `scale(${ZOOM})`, transformOrigin: origin }
+    ], { duration: STAGE_MS, easing: EASE_ZOOM, fill: 'forwards' });
 
-    try { open(); } catch (err) { console.error(err); }
+    let guard = 0;
+    const cleanup = () => {
+      clearTimeout(guard);
+      stageAnim.cancel();
+      stage.style.removeProperty('will-change');
+      reader.style.removeProperty('will-change');
+      root.classList.remove('zooming');
+      busy = false;
+    };
 
-    // open() เปิดหน้าอ่านแล้ว สั่งแอนิเมชันต่อทันที (ก่อนวาดภาพ จึงไม่มีเฟรมที่หน้าอ่านโผล่มาเต็ม ๆ)
-    const readerAnim = reader.animate([
-      { opacity: 0, transform: `scale(${READER_FROM})` },
-      { opacity: 1, transform: 'scale(1)' }
-    ], { duration: READER_MS, delay: READER_DELAY, easing: 'ease-out', fill: 'backwards' });
+    // ให้ซูมวิ่งไปก่อนแล้วค่อยเปิดหน้าอ่าน (ถ้าเป็นป็อปอัป ให้ป็อปอัปจางหายในช่วงนี้)
+    (beforeOpen ? beforeOpen() : frames(2))
+      .then(() => {
+        open();
+        return reader.animate([
+          { opacity: 0, transform: `scale(${READER_FROM})` },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: READER_MS, easing: EASE_FADE, fill: 'backwards' }).finished;
+      })
+      .catch(err => console.error(err))
+      .finally(cleanup);
 
-    Promise.allSettled([stageAnim.finished, readerAnim.finished]).then(() => { busy = false; });
+    guard = setTimeout(cleanup, STAGE_MS + 2500);   // กันค้างกรณีมีอะไรผิดพลาด
   };
 
   // กดปุ่มตอนต่อไป (หน้าอ่านเปิดอยู่แล้ว): ตอนใหม่จางเข้ามา
@@ -65,13 +100,12 @@
     change();
     if (!canAnimate() || !rText) return;
     busy = true;
-    rText.animate([
-      { opacity: 0, transform: `scale(${READER_FROM})` },
-      { opacity: 1, transform: 'scale(1)' }
-    ], { duration: NEXT_MS, easing: 'ease-out' }).finished
+    rText.animate([{ opacity: 0 }, { opacity: 1 }], { duration: NEXT_MS, easing: EASE_FADE }).finished
       .catch(() => {})
       .finally(() => { busy = false; });
   };
+
+  const fadePicker = () => picker.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PICKER_FADE_MS, easing: 'ease-out', fill: 'forwards' }).finished;
 
   document.addEventListener('click', e => {
     const t = e.target;
@@ -87,7 +121,12 @@
       e.stopPropagation();
       e.preventDefault();
       const { read, index } = pick.dataset;
-      zoomIntoReader(() => { picker.close(); window.openReader(read, Number(index)); });
+      const open = () => {
+        picker.close();
+        picker.getAnimations().forEach(a => a.cancel());   // คืนค่า opacity ของป็อปอัปไว้เปิดครั้งหน้า
+        window.openReader(read, Number(index));
+      };
+      zoomIntoReader(open, canAnimate() ? fadePicker : null);
       return;
     }
 
