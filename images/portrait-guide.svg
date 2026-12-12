@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<pattern id="hatch" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#3a1010"/><line x1="0" y1="0" x2="0" y2="24" stroke="#c0504d" stroke-width="6" opacity=".55"/></pattern>
+<radialGradient id="glow" cx="50%" cy="44%" r="62%"><stop offset="0" stop-color="#2a6a85" stop-opacity=".45"/><stop offset="1" stop-color="#05090d" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1080" height="1920" fill="#05090d"/><rect width="1080" height="1920" fill="url(#glow)"/>
+<rect x="0" y="0" width="97" height="1920" fill="url(#hatch)" opacity=".7"/><rect x="983" y="0" width="97" height="1920" fill="url(#hatch)" opacity=".7"/>
+<rect x="0" y="0" width="1080" height="240" fill="url(#hatch)" opacity=".45"/><rect x="0" y="1680" width="1080" height="240" fill="url(#hatch)" opacity=".45"/>
+<rect x="97" y="240" width="886" height="1440" fill="none" stroke="#6fd0ee" stroke-width="3" stroke-dasharray="16 12"/>
+<rect x="200" y="134" width="680" height="150" rx="12" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="540" y="202" text-anchor="middle" font-size="52" fill="#f0f7f9">Title area</text><text x="540" y="252" text-anchor="middle" font-size="30" fill="#9fc2cf">(title + subtitle)</text>
+<rect x="162.0" y="384.0" width="345.6" height="345.6" fill="#78d2eb" fill-opacity=".14" stroke="#a8e6f7" stroke-width="3"/>
+<polygon points="334.8,384.0 507.6,556.8 334.8,729.6 162.0,556.8" fill="none" stroke="#a8e6f7" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="334.8" y="582.8" text-anchor="middle" font-size="78" font-weight="700" fill="#e8f8fd">1</text>
+<text x="334.8" y="775.6" text-anchor="middle" font-size="30" fill="#bfe3ee">Ch. 1</text>
+<rect x="572.4" y="652.8" width="345.6" height="345.6" fill="#78d2eb" fill-opacity=".14" stroke="#a8e6f7" stroke-width="3"/>
+<polygon points="745.2,652.8 918.0,825.6 745.2,998.4 572.4,825.6" fill="none" stroke="#a8e6f7" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="745.2" y="851.6" text-anchor="middle" font-size="78" font-weight="700" fill="#e8f8fd">2</text>
+<text x="745.2" y="1044.4" text-anchor="middle" font-size="30" fill="#bfe3ee">Ch. 2 - 3</text>
+<rect x="162.0" y="960.0" width="345.6" height="345.6" fill="#78d2eb" fill-opacity=".14" stroke="#a8e6f7" stroke-width="3"/>
+<polygon points="334.8,960.0 507.6,1132.8 334.8,1305.6 162.0,1132.8" fill="none" stroke="#a8e6f7" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="334.8" y="1158.8" text-anchor="middle" font-size="78" font-weight="700" fill="#e8f8fd">3</text>
+<text x="334.8" y="1351.6" text-anchor="middle" font-size="30" fill="#bfe3ee">Ch. 4</text>
+<rect x="572.4" y="1267.2" width="345.6" height="345.6" fill="#78d2eb" fill-opacity=".14" stroke="#a8e6f7" stroke-width="3"/>
+<polygon points="745.2,1267.2 918.0,1440.0 745.2,1612.8 572.4,1440.0" fill="none" stroke="#a8e6f7" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="745.2" y="1466.0" text-anchor="middle" font-size="78" font-weight="700" fill="#e8f8fd">4</text>
+<text x="745.2" y="1658.8" text-anchor="middle" font-size="30" fill="#bfe3ee">Ch. 5 - last</text>
+<text x="540" y="1832" text-anchor="middle" font-size="32" fill="#ffffff" opacity=".85">1080 x 1920 px (9:16)</text><text x="540" y="1878" text-anchor="middle" font-size="26" fill="#ffffff" opacity=".7">red = may be cropped on some screens | dashed blue = safe area</text>
+</svg>
