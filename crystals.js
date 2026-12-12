@@ -71,7 +71,7 @@
     img.src = url;
   });
 
-  /* ===== ชื่อเรื่อง + ข้อความนำ + เศษแก้ว/ฝุ่นลอย (สไตล์อยู่ใน crystals.css) =====
+  /* ===== ชื่อเรื่อง + ข้อความนำ + ฝุ่นลอย (สไตล์อยู่ใน crystals.css) =====
      สร้างด้วย JS และใส่ต่อท้ายเฟรม จึงอยู่เหนือวิดีโอ แต่อยู่ใต้คริสตัล */
   if (frame) {
     const make = (tag, cls) => { const el = document.createElement(tag); el.className = cls; return el; };
@@ -85,14 +85,13 @@
     frame.append(box);
 
     if (!reduceMotion) {
+      // มีแต่ฝุ่นกลม ๆ (เอาเศษแก้วสามเหลี่ยมออกแล้ว) อยากได้ฝุ่นมากขึ้น/น้อยลง แก้เลข 22
       const rnd = (a, b) => a + Math.random() * (b - a);
-      for (let i = 0; i < 30; i++) {
-        const shard = i % 4 === 0;
-        const d = make('i', shard ? 'dust shard' : 'dust');
+      for (let i = 0; i < 22; i++) {
+        const d = make('i', 'dust');
         d.style.setProperty('--x', `${rnd(14, 82).toFixed(1)}%`);
         d.style.setProperty('--y', `${rnd(14, 88).toFixed(1)}%`);
-        d.style.setProperty('--s', `${(shard ? rnd(0.7, 1.4) : rnd(0.25, 0.55)).toFixed(2)}cqw`);
-        d.style.setProperty('--r', `${Math.round(rnd(0, 360))}deg`);
+        d.style.setProperty('--s', `${rnd(0.25, 0.55).toFixed(2)}cqw`);
         d.style.setProperty('--dx', `${rnd(-4, 4).toFixed(1)}cqw`);
         d.style.setProperty('--d', `${rnd(9, 20).toFixed(1)}s`);
         d.style.setProperty('--dl', `-${rnd(0, 20).toFixed(1)}s`);
