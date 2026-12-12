@@ -1,0 +1,57 @@
+/* เลย์เอาต์แนวตั้ง (มือถือ) ของโหมด crystal ... แยกจากแนวนอนโดยสิ้นเชิง
+   ไฟล์นี้ถูกโหลดเฉพาะตอนจอเป็นแนวตั้ง (index.html ใส่ media="(max-aspect-ratio: 1/1)" ที่ <link>)
+   ลบบรรทัด <link ... portrait.css> กับ <script ... portrait.js> ออกจาก index.html = กลับไปใช้แบบเดิมทั้งหมด
+
+   พื้นหลังแนวตั้งคือภาพ/วิดีโอ 9:16 (แนะนำ 1080x1920) วางไฟล์ไว้ในโฟลเดอร์ images ตามชื่อนี้ ระบบหาให้เอง (portrait.js):
+     images/cracked-glass-portrait.mp4          วิดีโอพื้นหลังแนวตั้ง (ถ้ามี จะใช้อันนี้ก่อน)
+     images/background-portrait.jpg|png|webp    ภาพนิ่งพื้นหลังแนวตั้ง (ใช้เมื่อไม่มีวิดีโอ)
+   ถ้ายังไม่มีไฟล์ใด ๆ จะใช้พื้นหลังไล่เฉดฟ้าเข้มที่วาดด้วย CSS (ด้านล่าง) ไปก่อน
+   ดูตำแหน่งคริสตัลและพื้นที่ปลอดภัยได้ที่ images/portrait-guide.svg (เปิดในเบราว์เซอร์/โปรแกรมวาดรูป ใช้เป็นแม่แบบวาดพื้นหลังได้)
+
+   พิกัดทั้งหมดเป็น % ของเฟรม 9:16 (กว้าง 100% x สูง 100%)
+   เฟรมเต็มจอแบบ cover: จอสูงยาว (เช่น 9:20) ขอบซ้าย-ขวาถูกตัดข้างละ ~9%, แท็บเล็ตแนวตั้ง (3:4) ขอบบน-ล่างถูกตัดข้างละ ~12.5%
+   จึงวางคริสตัลไว้ในกรอบ x 15-85% / y 20-84% ให้เห็นครบทุกขนาดจอ */
+
+/* ---------- เฟรม 9:16 เต็มจอ ---------- */
+html.crystal-mode .crystal-frame {
+  --vr: 0.5625 !important;                          /* 1080 / 1920 (บังคับ ไม่ให้ตามวิดีโอแนวนอน) */
+  width: max(100vw, calc(100vh * var(--vr)));
+  width: max(100vw, calc(100dvh * var(--vr)));      /* dvh = ความสูงจริงตอนแถบเบราว์เซอร์มือถือขึ้น/ลง (เบราว์เซอร์เก่าใช้บรรทัดบน) */
+}
+
+/* วิดีโอแนวนอนไม่ใช้ในจอแนวตั้ง: ซ่อนไว้จนกว่าวิดีโอแนวตั้งจะโหลดเสร็จ (portrait.js ใส่คลาส portrait-video-ready ให้) */
+html.crystal-mode:not(.portrait-video-ready) .cracks-video { visibility: hidden !important; }
+
+/* พื้นหลังแนวตั้ง: ภาพนิ่ง (portrait.js ใส่ background-image ให้) หรือไล่เฉด CSS ถ้ายังไม่มีไฟล์ */
+html.crystal-mode .portrait-backdrop {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 62% 30% at 50% 44%, rgba(80, 170, 200, .20), transparent 72%),
+    radial-gradient(ellipse 90% 42% at 50% 104%, rgba(30, 70, 95, .55), transparent 72%),
+    #05090d;
+  background-size: cover;
+  background-position: center;
+}
+
+/* ---------- ชื่อเรื่อง: กึ่งกลางด้านบน ---------- */
+html.crystal-mode .crystal-title {
+  left: 0; right: 0; bottom: auto;
+  top: 7%;
+  top: max(7%, calc((100cqw / var(--vr) - 100vh) / 2 + 5vh));
+  top: max(7%, calc((100cqw / var(--vr) - 100dvh) / 2 + 5dvh));
+  align-items: center; text-align: center; gap: 1.8cqw;
+}
+html.crystal-mode .ct-name { font-size: max(7.4cqw, 26px); letter-spacing: .05em; }
+html.crystal-mode .ct-sub { font-size: max(3cqw, 12px); gap: 2cqw; letter-spacing: .03em; }
+html.crystal-mode .ct-sub::before,
+html.crystal-mode .ct-sub::after { display: block; width: 4cqw; min-width: 14px; }
+
+/* ---------- ตำแหน่งคริสตัล: เรียงซิกแซกลงมา ซ้าย-ขวา-ซ้าย-ขวา ----------
+   ขนาด 32% x 18% (สี่เหลี่ยมจัตุรัสบนเฟรม 9:16 เพราะ 32% x 0.5625 = 18%)
+   จุดกึ่งกลาง: ก้อน 1 = (31, 29)  ก้อน 2 = (69, 43)  ก้อน 3 = (31, 59)  ก้อน 4 = (69, 75)
+   อยากใหญ่/เล็กกว่านี้: เปลี่ยน width และ height (height = width x 0.5625) แล้วขยับ left/top ให้จุดกึ่งกลางเท่าเดิม
+   (รูปร่าง --shape และจังหวะลอย --delay ใช้ของเดิมใน crystals.css) */
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: 15%; top: 20%; width: 32%; height: 18%; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(2) { left: 53%; top: 34%; width: 32%; height: 18%; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: 15%; top: 50%; width: 32%; height: 18%; }
+html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 53%; top: 66%; width: 32%; height: 18%; }
