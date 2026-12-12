@@ -1,7 +1,11 @@
 // นับจำนวนคนเข้าเว็บด้วย GoatCounter (ไม่ใช้คุกกี้ ไม่โหลดสคริปต์จากภายนอก)
 // ดูสถิติได้ที่ https://latthi.goatcounter.com
 // ถ้าเปลี่ยนชื่อบัญชี GoatCounter ให้แก้ GOATCOUNTER_CODE และแก้ img-src / connect-src ใน index.html ให้ตรงกัน
+// ตอนนี้ปิดการนับไว้ ถ้าจะเปิดคืนให้เปลี่ยน COUNT_ENABLED เป็น true
 (function () {
+  var COUNT_ENABLED = false;
+  if (!COUNT_ENABLED) return;
+
   var GOATCOUNTER_CODE = 'latthi';
   var BASE = 'https://' + GOATCOUNTER_CODE + '.goatcounter.com';
   var COOLDOWN_MS = 30 * 60 * 1000; // เปิดรายการเดิมซ้ำภายใน 30 นาทีไม่นับเพิ่ม
