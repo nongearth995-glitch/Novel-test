@@ -8,9 +8,10 @@
    ถ้ายังไม่มีไฟล์ใด ๆ จะใช้พื้นหลังไล่เฉดฟ้าเข้มที่วาดด้วย CSS (ด้านล่าง) ไปก่อน
    ดูตำแหน่งคริสตัลและพื้นที่ปลอดภัยได้ที่ images/portrait-guide.svg (เปิดในเบราว์เซอร์/โปรแกรมวาดรูป ใช้เป็นแม่แบบวาดพื้นหลังได้)
 
-   พิกัดทั้งหมดเป็น % ของเฟรม 9:16 (กว้าง 100% x สูง 100%)
-   เฟรมเต็มจอแบบ cover: จอสูงยาว (เช่น 9:20) ขอบซ้าย-ขวาถูกตัดข้างละ ~9%, แท็บเล็ตแนวตั้ง (3:4) ขอบบน-ล่างถูกตัดข้างละ ~12.5%
-   จึงวางคริสตัลไว้ในกรอบ x 15-85% / y 20-84% ให้เห็นครบทุกขนาดจอ */
+   จอมือถือ (แคบกว่า 5:8): พิกัดเป็น % ของเฟรม 9:16 (กว้าง 100% x สูง 100%)
+   เฟรมเต็มจอแบบ cover: จอสูงยาว (เช่น 9:20) ขอบซ้าย-ขวาถูกตัดข้างละ ~10%
+   จึงวางคริสตัลไว้ในกรอบ x 15-85% / y 20-84% ให้เห็นครบ
+   จอแนวตั้งที่กว้างกว่า 5:8 (เช่น แท็บเล็ต): จัดตามขนาดจอจริง ดูส่วนท้ายไฟล์ */
 
 /* ---------- เฟรม 9:16 เต็มจอ ---------- */
 html.crystal-mode .crystal-frame {
@@ -55,3 +56,18 @@ html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: 15%; top: 20%
 html.crystal-mode .crystal-frame > .crystal:nth-of-type(2) { left: 53%; top: 34%; width: 32%; height: 18%; }
 html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: 15%; top: 50%; width: 32%; height: 18%; }
 html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: 53%; top: 66%; width: 32%; height: 18%; }
+
+/* ---------- จอแนวตั้งที่ค่อนข้างกว้าง (แท็บเล็ต / จอพับ) ----------
+   ถ้าครอบเฟรม 9:16 แบบ cover ขอบบน-ล่างจะหายมากจนชื่อเรื่องทับคริสตัล
+   จึงให้เฟรมเท่าจอพอดี พื้นหลังครอบแบบ cover แทน และกำหนดขนาดคริสตัลตามความสูงจอ */
+@media (min-aspect-ratio: 5/8) {
+  html.crystal-mode .crystal-frame { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
+  html.crystal-mode .cracks-video.cracks-video { object-fit: cover !important; }
+  html.crystal-mode .crystal-title { top: 4%; gap: 1dvh; }
+  html.crystal-mode .ct-name { font-size: min(7.4cqw, 5.5dvh); }
+  html.crystal-mode .ct-sub { font-size: max(min(3cqw, 2.2dvh), 12px); }
+  html.crystal-mode .crystal-frame > .crystal:nth-of-type(1) { left: calc(31% - 7.5dvh); top: 18%; width: 15dvh; height: 15%; }
+  html.crystal-mode .crystal-frame > .crystal:nth-of-type(2) { left: calc(69% - 7.5dvh); top: 34%; width: 15dvh; height: 15%; }
+  html.crystal-mode .crystal-frame > .crystal:nth-of-type(3) { left: calc(31% - 7.5dvh); top: 50%; width: 15dvh; height: 15%; }
+  html.crystal-mode .crystal-frame > .crystal:nth-of-type(4) { left: calc(69% - 7.5dvh); top: 66%; width: 15dvh; height: 15%; }
+}

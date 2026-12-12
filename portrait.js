@@ -22,6 +22,7 @@
 
   const LANDSCAPE_VIDEO = video.getAttribute('src');
   const mq = window.matchMedia('(max-aspect-ratio: 1/1)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let portraitMissing = false;      // ลองโหลดวิดีโอแนวตั้งแล้วไม่มีไฟล์
 
   // ชั้นพื้นหลังแนวตั้ง (อยู่ใต้วิดีโอ) สไตล์อยู่ใน portrait.css
@@ -32,7 +33,7 @@
   frame.prepend(backdrop);
 
   const play = () => {
-    if (!document.querySelector('dialog[open]')) video.play()?.catch?.(() => {});
+    if (!reduceMotion && !document.querySelector('dialog[open]')) video.play()?.catch?.(() => {});
   };
   const swapVideo = src => {
     if (src) video.setAttribute('src', src);
